@@ -342,23 +342,31 @@ const T3 = [
   ['IFRS faaliyet kârı', /faaliyet kâr\w*(?!\s*marj)/gi, ['4.966', '1.197', '2.070']],
   ['net satışlar', /net satış\w*/gi, ['50.710', '40.984', '42.446']],
 ];
-const T3ALL = new Map(T3.flatMap(([n, , v]) => v.map(x => [x, n])));
+const T3ALL = new Map(T3.flatMap(([n, , v]) => v.map((x, k) => [x, [n, 2008 + k]])));
+const T3NEG = 'NSN faaliyet kârı'; // Tablo 3'te üç yılın üçü de negatif (zarar)
 function t3Issues(text) {
   const out = [];
   String(text || '').split(/(?<=[;!?])\s+|(?<=\.)\s+(?=[A-ZÇĞİÖŞÜ])/).forEach(cl => {
     let rest = cl; const hits = [];
-    T3.forEach(([n, re, v]) => { rest = rest.replace(re, m => { hits.push([n, v]); return ' '.repeat(m.length); }); });
+    T3.forEach(([n, re, v]) => { rest = rest.replace(re, (m, ...a) => { hits.push({ n, v, at: a[a.length - 2] }); return ' '.repeat(m.length); }); });
     // birim: binlik ayraçlı sayı + "milyar" (ör. 3.204 milyar) neredeyse her zaman milyon olmalı
     (cl.match(/\b\d{1,3}(\.\d{3})+\s*milyar/gi) || []).forEach(x => out.push(`“${x}”: binlik ayraçlı bir tutarın birimi büyük olasılıkla “milyon” olmalı`));
     // pay bağlamında %100'ü aşan değer
     (cl.match(/pay\w*[^.;%]{0,40}%\s?(\d+)|%\s?(\d+)[^.;%]{0,30}pay/gi) || []).forEach(x => { const v = +(x.match(/%\s?(\d+)/)[1]); if (v > 100) out.push(`“${x.trim()}”: pazar payı %100’ü aşamaz`); });
-    if (hits.length !== 1) return;                 // gösterge yok ya da birden çok: belirsiz, atla
-    const [name, vals] = hits[0];
-    (cl.match(/\d{1,3}(\.\d{3})+|\b\d{3,4}\b/g) || []).forEach(x => {
-      const n = normNum(x);
-      if (/^(19|20)\d\d$/.test(x)) return;
-      if (T3ALL.has(n) && !vals.includes(n)) out.push(`“${name}” ile birlikte geçen ${n}, Tablo 3’te “${T3ALL.get(n)}” değeridir`);
-    });
+    if (!hits.length) return;
+    hits.sort((x, y) => x.at - y.at);
+    const yrs = [...new Set((rest.match(/\b(2008|2009|2010)\b/g) || []).map(Number))];
+    const re = /([+−-]\s?)?(\d{1,3}(?:\.\d{3})+|\b\d{3,4}\b)/g; let m;
+    while ((m = re.exec(rest))) {
+      const raw = m[2], n = normNum(raw);
+      if (/^(19|20)\d\d$/.test(raw) || !T3ALL.has(n)) continue;
+      // değer, kendisinden önceki en yakın göstergeye aittir (yoksa ilk göstergeye)
+      const h = [...hits].reverse().find(x => x.at < m.index) || hits[0];
+      const [own, yr] = T3ALL.get(n);
+      if (!h.v.includes(n)) { out.push(`“${h.n}” ile birlikte geçen ${n}, Tablo 3’te ${yr} “${own}” değeridir`); continue; }
+      if (yrs.length === 1 && yrs[0] !== 2008 + h.v.indexOf(n)) out.push(`${n}, Tablo 3’te “${h.n}” göstergesinin ${2008 + h.v.indexOf(n)} değeridir; cümlede ${yrs[0]} yazıyor`);
+      if (h.n === T3NEG && !(m[1] && !m[1].startsWith('+')) && !/zarar/i.test(cl)) out.push(`NSN faaliyet sonucu Tablo 3’te negatiftir (−${n} milyon €): eksi işaretiyle ya da “zarar” olarak yazın`);
+    }
   });
   return out;
 }
@@ -381,7 +389,7 @@ function dateIssues(text) {
   return out;
 }
 // 11 Şubat: toplantı vakada önceden duyurulmuş bir olay; sonucu yazılmamalı
-const feb11 = text => text.match(/\b11\s*Şubat(?!\s*(19\d\d|200\d|2010))(\s*2011)?|\b11[./-]0?2[./-]2011\b/gi) || [];
+const feb11 = text => text.match(/\b11\s*Şubat(?!\s*(19\d\d|200\d|2010))(\s*2011)?|\b11[./-]0?2[./-]2011\b|\b2011-0?2-11\b/gi) || [];
 function checks() {
   const C = [], n = wcount();
   C.push({ s: S.ad.trim() && S.no.trim() ? 'ok' : 'bad', t: 'Ad ve öğrenci numarası', d: S.ad.trim() && S.no.trim() ? '' : 'Adım 1\'de doldurun.' });
@@ -402,7 +410,7 @@ function checks() {
   const free = [S.durum, S.komp, S.soru, S.karar, ...S.g.map(g => g.baslik), S.alt, S.uyg].flatMap(numIssues);
   C.push({ s: kan.length ? 'warn' : 'ok', t: 'Kanıt cümlelerindeki rakamlar', d: kan.length ? 'Dosyada bulunamadı: ' + [...new Set(kan)].map(x => `<em>${esc(x)}</em>`).join(' ') + '. Rakamı kontrol edin. Kendi hesabınızsa cümleyi “çıkarım” olarak etiketleyin.' : 'Kanıt cümlelerindeki rakamların hepsi vaka dosyasında geçiyor. Araç yalnızca rakamın dosyada bulunup bulunmadığına bakar; doğru göstergeye, döneme ve birime ait olduğunu siz kontrol edin.' });
   const t3 = [...new Set(allText().flatMap(t3Issues))];
-  C.push({ s: t3.length ? 'warn' : 'ok', t: 'Gösterge, değer ve birim', d: t3.length ? t3.map(esc).join('<br>') + '<br>Rakamın ait olduğu göstergeyi ve birimini kontrol edin.' : 'Tablo 3 göstergeleriyle birlikte yazılan değerlerde uyumsuzluk bulunmadı (yalnızca bu tablo taranır).' });
+  C.push({ s: t3.length ? 'warn' : 'ok', t: 'Gösterge, değer ve birim', d: t3.length ? t3.map(esc).join('<br>') + '<br>Rakamın ait olduğu göstergeyi ve birimini kontrol edin.' : 'Tablo 3 göstergeleriyle birlikte yazılan değerlerde gösterge, yıl, işaret ya da birim uyumsuzluğu bulunmadı (yalnızca bu tablo taranır; her değer kendinden önceki en yakın göstergeyle eşleştirilir).' });
   if (free.length) C.push({ s: 'warn', t: 'Diğer bölümlerdeki rakamlar', d: 'Dosyada doğrudan geçmiyor: ' + [...new Set(free)].map(x => `<em>${esc(x)}</em>`).join(' ') + '. Hesapladıysanız nasıl hesapladığınızı belirtin.' });
   const di = [...new Set(allText().flatMap(dateIssues))];
   const f11 = [...new Set(allText().flatMap(feb11))];
