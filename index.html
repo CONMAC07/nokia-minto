@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#18364B">
+<title>Minto Rapor Atölyesi · Nokia, 10 Şubat 2011</title>
+<style>
+:root{--navy:#18364B;--teal:#087E83;--light:#DCE9EC;--bg:#F4F7F8;--ink:#14232F;--gray:#5B6B78;--line:#C9D5DB;--red:#B8322A;--orange:#C9661A;--purple:#6B5B95;--ok:#1E7F4F;
+--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+header .t{font-weight:800;font-size:17px;letter-spacing:.01em}
+header .s{font-size:12.5px;color:#B9D3DA;margin-top:1px}
+.steps{display:flex;gap:6px;margin-top:10px}
+.steps button{flex:1;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#B9D3DA;font:600 12px var(--font);padding:7px 2px;cursor:pointer}
+.steps button.on{background:#fff;color:var(--navy)}
+.steps button.done{background:rgba(8,126,131,.75);color:#fff}
+main{max-width:720px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:23px;color:var(--navy);line-height:1.2;margin:6px 0 4px}
+.lead{color:var(--gray);font-size:15px;margin-bottom:14px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(24,54,75,.07)}
+.card.light{background:var(--light);box-shadow:none}
+.card.navy{background:var(--navy);color:#fff}
+.k{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+.card.navy .k{color:#9FD6D8}
+label{display:block;font-weight:700;color:var(--navy);font-size:15px;margin:12px 0 5px}
+label small{font-weight:400;color:var(--gray)}
+input,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font:16px/1.45 var(--font);color:var(--ink);background:#fff;outline:none;resize:none;overflow:hidden}
+input:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,126,131,.15)}
+textarea{min-height:76px}
+.hint{font-size:13.5px;color:var(--gray);margin-top:5px}
+.apex textarea{border-color:var(--navy);border-width:2px;font-weight:600}
+ul.rules{padding-left:18px;font-size:15px}ul.rules li{margin:4px 0}
+.tabs{display:flex;gap:6px;margin:6px 0 2px}
+.tabs button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;font:700 14px var(--font);color:var(--gray);cursor:pointer}
+.tabs button.on{border-color:var(--teal);background:var(--teal);color:#fff}
+.tabs button .c{display:block;font-size:11px;font-weight:500;opacity:.85}
+.sent{border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;background:#fff}
+.sent textarea{border:0;padding:4px 2px;min-height:52px;box-shadow:none!important}
+.sent .bar{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tag{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;font:700 13px var(--font);color:var(--gray);cursor:pointer}
+.tag.on.kanit{background:var(--teal);border-color:var(--teal);color:#fff}
+.tag.on.cikarim{background:var(--navy);border-color:var(--navy);color:#fff}
+.tag.on.varsayim{background:var(--orange);border-color:var(--orange);color:#fff}
+.sent.untagged{border-color:#E3B23C;background:#FFFBEF}
+.del{margin-left:auto;border:0;background:none;color:var(--gray);font-size:13px;padding:6px;cursor:pointer}
+.add{width:100%;border:1.5px dashed var(--teal);background:transparent;color:var(--teal);border-radius:14px;padding:11px;font:700 15px var(--font);cursor:pointer}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--gray)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(244,247,248,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center}
+nav .wc{font-size:13px;color:var(--gray);min-width:94px;line-height:1.2}
+nav .wc b{font-size:17px;color:var(--navy);display:block}
+.btn{border:0;border-radius:14px;padding:13px 18px;font:800 16px var(--font);cursor:pointer}
+.btn.pri{background:var(--teal);color:#fff;flex:1}
+.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.big{width:100%;padding:16px;font-size:17px;margin:6px 0}
+.btn.wa{background:#1F8F55;color:#fff}
+.btn:disabled{opacity:.45}
+.meter{height:10px;border-radius:6px;background:var(--light);position:relative;overflow:hidden;margin:8px 0 4px}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--teal);border-radius:6px;transition:width .3s}
+.meter .z{position:absolute;top:0;bottom:0;border-left:2px solid var(--navy);opacity:.35}
+.chk{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #EDF2F4;font-size:15px}
+.chk:last-child{border-bottom:0}
+.chk .i{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#fff;margin-top:1px}
+.chk.ok .i{background:var(--ok)}.chk.warn .i{background:#D99A1E}.chk.bad .i{background:var(--red)}
+.chk .d{font-size:13.5px;color:var(--gray);margin-top:2px}
+.chk .d em{font-style:normal;background:#FFF1D6;border-radius:4px;padding:0 4px;color:var(--ink)}
+.pyr svg{width:100%;height:auto;display:block}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.thumbs img{height:180px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.15);background:#fff}
+.note{font-size:13px;color:var(--gray);text-align:center;margin:14px 0 4px}
+.foot{font-size:12px;color:var(--gray);text-align:center;margin:26px 0 8px}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(20,35,47,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="t">Minto Rapor Atölyesi</div>
+  <div class="s">Nokia · Yönetim kuruluna karar raporu · 10 Şubat 2011</div>
+  <div class="steps" id="steps"></div>
+</header>
+
+<main>
+<!-- 1 -->
+<section data-t="Başla">
+  <h2>Yönetim kurulu yarın toplanıyor.</h2>
+  <p class="lead">10 Şubat 2011 akşamısınız. Nokia yönetim kuruluna 400–600 kelimelik bir karar raporu yazacaksınız. Rapor Minto Piramidi düzeninde olacak: önce karar, sonra gerekçeler, en sonda kanıtlar.</p>
+  <div class="card">
+    <label for="ad">Ad Soyad</label>
+    <input id="ad" data-f="ad" autocomplete="name" placeholder="Adınız ve soyadınız">
+    <label for="no">Öğrenci numarası</label>
+    <input id="no" data-f="no" inputmode="numeric" placeholder="Öğrenci numaranız">
+  </div>
+  <div class="card light">
+    <div class="k">Kurallar</div>
+    <ul class="rules">
+      <li>Yalnızca vaka dosyasındaki bilgileri kullanın.</li>
+      <li>10 Şubat 2011'den sonra olanları kullanmayın.</li>
+      <li>Dosyada olmayan sözleşme koşulu, maliyet ya da teklifi gerçekmiş gibi yazmayın.</li>
+      <li>Her cümleyi etiketleyin: <b>kanıt</b>, <b>çıkarım</b> ya da <b>varsayım</b>.</li>
+    </ul>
+  </div>
+  <div class="card light">
+    <div class="k">Gizlilik</div>
+    <p style="font-size:14.5px">Yazdıklarınız hiçbir sunucuya gönderilmez. Rapor bu telefonda saklanır ve PDF burada oluşturulur. PDF'i kime göndereceğinizi siz seçersiniz. Öğretim elemanının numarası bu sayfada yer almaz.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section data-t="Giriş">
+  <h2>Giriş ve ana karar</h2>
+  <p class="lead">Minto girişi dört adımda okuyucuyu karara getirir: <b>Durum → Komplikasyon → Soru → Cevap</b>.</p>
+  <div class="card">
+    <label for="durum">Durum <small>· herkesin kabul ettiği arka plan</small></label>
+    <textarea id="durum" data-f="durum" placeholder="Nokia'nın bugünkü konumu..."></textarea>
+    <label for="komp">Komplikasyon <small>· durumu değiştiren gelişme</small></label>
+    <textarea id="komp" data-f="komp" placeholder="Ne değişti, neden şimdi karar gerekiyor?"></textarea>
+    <label for="soru">Soru</label>
+    <textarea id="soru" data-f="soru"></textarea>
+  </div>
+  <div class="card apex">
+    <div class="k">Piramidin tepesi · Cevap</div>
+    <label for="karar" style="margin-top:0">Ana karar</label>
+    <textarea id="karar" data-f="karar" placeholder="Yönetim kuruluna önerdiğiniz karar: tek cümle, eylem içersin."></textarea>
+    <div class="hint">Okuyucu yalnızca bu cümleyi okusa bile ne önerdiğinizi anlamalı.</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section data-t="Gerekçe">
+  <h2>Üç gerekçe</h2>
+  <p class="lead">Her gerekçe ana kararı destekleyen bir iddiadır. Altına onu taşıyan cümleleri yazın ve her cümleyi etiketleyin.</p>
+  <div class="legend"><span><b style="background:var(--teal)"></b>Kanıt: dosyadaki olgu ya da rakam</span><span><b style="background:var(--navy)"></b>Çıkarım: kanıttan vardığınız sonuç</span><span><b style="background:var(--orange)"></b>Varsayım: doğru kabul ettiğiniz ama kanıtlanmamış</span></div>
+  <div class="tabs" id="gtabs"></div>
+  <div id="gpanel"></div>
+</section>
+
+<!-- 4 -->
+<section data-t="Risk">
+  <h2>Uygulama ve riskler</h2>
+  <p class="lead">Karar nasıl hayata geçer, ne ters gidebilir?</p>
+  <div class="card">
+    <label for="alt">Neden diğer seçenekler değil? <small>· kısaca</small></label>
+    <textarea id="alt" data-f="alt" placeholder="Diğer seçenekleri neden önermediğiniz..."></textarea>
+    <label for="uyg">Uygulama ve izleme</label>
+    <textarea id="uyg" data-f="uyg" placeholder="İlk adımlar, takvim, hangi göstergeler izlenecek..."></textarea>
+  </div>
+  <div class="card" style="padding-bottom:12px">
+    <div class="k">Riskler · etiketli cümleler</div>
+    <div id="rpanel"></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section data-t="Gönder">
+  <h2>Kontrol ve gönderim</h2>
+  <div class="card pyr"><div class="k">Piramidiniz</div><div id="pyr"></div></div>
+  <div class="card">
+    <div class="k">Kelime sayısı</div>
+    <div style="display:flex;justify-content:space-between;font-size:14px"><span id="wc2"></span><span style="color:var(--gray)">hedef 400–600</span></div>
+    <div class="meter"><i id="wbar"></i><span class="z" style="left:57.14%"></span><span class="z" style="left:85.71%"></span></div>
+  </div>
+  <div class="card"><div class="k">Otomatik kontroller</div><div id="checks"></div>
+    <div class="hint" style="margin-top:8px">Kontroller puan vermez; yalnızca gözden kaçanları gösterir. Uyarılar PDF'e de yazılır.</div></div>
+  <div class="card navy">
+    <div class="k">Teslim</div>
+    <p style="font-size:14.5px;margin-bottom:10px">1) PDF'i hazırlayın. 2) Paylaş'a dokunun, WhatsApp'ı seçin ve derste söylenen kişiye ya da gruba gönderin.</p>
+    <button class="btn big sec" id="mk">PDF'i hazırla</button>
+    <div id="ready" class="hide">
+      <div class="thumbs" id="thumbs"></div>
+      <button class="btn big wa" id="share">Paylaş → WhatsApp</button>
+      <button class="btn big sec" id="dl">PDF'i telefona indir</button>
+      <p style="font-size:13px;color:#B9D3DA;margin-top:6px" id="dlhint">Paylaş menüsü açılmazsa PDF'i indirin; sonra WhatsApp'ta 📎 → Belge ile ekleyin.</p>
+    </div>
+  </div>
+  <p class="note"><button class="btn sec" id="reset" style="font-size:13px;padding:8px 12px">Bu telefondaki taslağı sil</button></p>
+</section>
+
+<p class="foot">Ekonomi ve Finans Vaka Analizi · 8. hafta<br>Bu atölye Claude Code ile kodlanmıştır. Veriler yalnızca bu cihazda işlenir.</p>
+</main>
+
+<nav>
+  <div class="wc"><b id="wc">0</b>kelime</div>
+  <button class="btn sec" id="back">Geri</button>
+  <button class="btn pri" id="next">İleri</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ---------- Durum ---------- */
+const KEY = 'nokia-minto-v1';
+const TAGS = { kanit: 'Kanıt', cikarim: 'Çıkarım', varsayim: 'Varsayım' };
+const blankG = () => ({ baslik: '', cumleler: [{ t: '', tag: '' }, { t: '', tag: '' }] });
+const DEF = { ad: '', no: '', durum: '', komp: '', soru: 'Nokia, akıllı telefon pazarında hangi platformla rekabet etmeli ve bu geçişi nasıl yönetmeli?', karar: '', g: [blankG(), blankG(), blankG()], alt: '', uyg: '', risk: [{ t: '', tag: '' }], step: 0, gi: 0 };
+let S;
+try { S = Object.assign(structuredClone(DEF), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = structuredClone(DEF); }
+let saveT;
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 250); invalidatePdf(); };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const words = s => (String(s || '').trim().match(/[0-9A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû%’'.,-]+/g) || []).filter(w => /[0-9A-Za-zÇĞİÖŞÜçğıöşü]/.test(w)).length;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
+function grow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
+
+/* ---------- Adımlar ---------- */
+const secs = [...document.querySelectorAll('section')];
+const stepsEl = $('#steps');
+secs.forEach((s, i) => { const b = document.createElement('button'); b.textContent = (i + 1) + ' ' + s.dataset.t; b.onclick = () => go(i); stepsEl.appendChild(b); });
+function go(i) {
+  S.step = Math.max(0, Math.min(secs.length - 1, i)); save();
+  secs.forEach((s, j) => s.classList.toggle('on', j === S.step));
+  [...stepsEl.children].forEach((b, j) => { b.classList.toggle('on', j === S.step); b.classList.toggle('done', j < S.step); });
+  $('#back').disabled = S.step === 0;
+  $('#next').textContent = S.step === secs.length - 1 ? 'Başa dön' : 'İleri';
+  if (S.step === 2) renderG();
+  if (S.step === 3) renderR();
+  if (S.step === 4) renderCheck();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  requestAnimationFrame(() => document.querySelectorAll('section.on textarea').forEach(grow));
+}
+$('#back').onclick = () => go(S.step - 1);
+$('#next').onclick = () => go(S.step === secs.length - 1 ? 0 : S.step + 1);
+
+/* ---------- Test modu (?demo) ---------- */
+if (/[?&]demo\b/.test(location.search)) {
+  Object.assign(S, { ad: 'Deneme Öğrenci', no: '2026000000', durum: 'Nokia 2010’da 100,3 milyon gelişmiş cihaz sevk etti ve bilançosu güçlü.', komp: 'Pazar daha hızlı büyüdüğü için pay %40’tan %31’e geriledi; ortalama fiyat 186 avrodan 156 avroya düştü.', karar: 'Deneme amaçlı ana karar cümlesi: yönetim kurulu bir platform kararı vermelidir.', alt: 'Deneme metni.', uyg: 'Deneme metni, 2013 yılında ölçülecek.',
+    g: [{ baslik: 'Rekabet gerekçesi (deneme)', cumleler: [{ t: 'Pay %40’tan %31’e geriledi (Şekil 1).', tag: 'kanit' }, { t: 'Fark 5,2 puan.', tag: 'kanit' }] }, { baslik: 'Farklılaşma gerekçesi (deneme)', cumleler: [{ t: 'Çıkarım cümlesi ğüşıöç İĞÜŞÖÇ.', tag: 'cikarim' }] }, { baslik: 'Finansal gerekçe (deneme)', cumleler: [{ t: 'Nakit ve likit varlıklar 12,3 milyar avro.', tag: 'kanit' }, { t: 'Varsayım cümlesi.', tag: 'varsayim' }] }],
+    risk: [{ t: 'Etiketsiz risk cümlesi.', tag: '' }] });
+}
+
+/* ---------- Basit alanlar ---------- */
+document.querySelectorAll('[data-f]').forEach(el => {
+  el.value = S[el.dataset.f] || '';
+  el.addEventListener('input', () => { S[el.dataset.f] = el.value; if (el.tagName === 'TEXTAREA') grow(el); save(); updWC(); });
+});
+
+/* ---------- Cümle listesi bileşeni ---------- */
+function sentList(host, arr, ph) {
+  host.innerHTML = '';
+  arr.forEach((c, i) => {
+    const d = document.createElement('div'); d.className = 'sent' + (c.t.trim() && !c.tag ? ' untagged' : '');
+    const ta = document.createElement('textarea'); ta.value = c.t; ta.placeholder = ph(i);
+    ta.addEventListener('input', () => { c.t = ta.value; grow(ta); d.classList.toggle('untagged', !!(c.t.trim() && !c.tag)); save(); updWC(); updTabs(); });
+    const bar = document.createElement('div'); bar.className = 'bar';
+    Object.entries(TAGS).forEach(([k, v]) => {
+      const b = document.createElement('button'); b.className = 'tag ' + k + (c.tag === k ? ' on' : ''); b.textContent = v; b.type = 'button';
+      b.onclick = () => { c.tag = c.tag === k ? '' : k; bar.querySelectorAll('.tag').forEach(x => x.classList.toggle('on', x.classList.contains(c.tag) && !!c.tag)); d.classList.toggle('untagged', !!(c.t.trim() && !c.tag)); save(); updTabs(); };
+      bar.appendChild(b);
+    });
+    const del = document.createElement('button'); del.className = 'del'; del.textContent = 'Sil'; del.type = 'button';
+    del.onclick = () => { if (arr.length === 1) { c.t = ''; c.tag = ''; } else arr.splice(i, 1); save(); sentList(host, arr, ph); updWC(); updTabs(); };
+    bar.appendChild(del);
+    d.append(ta, bar); host.appendChild(d);
+    requestAnimationFrame(() => grow(ta));
+  });
+  const add = document.createElement('button'); add.className = 'add'; add.type = 'button'; add.textContent = '+ Cümle ekle';
+  add.onclick = () => { arr.push({ t: '', tag: '' }); save(); sentList(host, arr, ph); const tas = host.querySelectorAll('textarea'); tas[tas.length - 1].focus(); };
+  host.appendChild(add);
+}
+
+/* ---------- Gerekçeler ---------- */
+function updTabs() {
+  const t = $('#gtabs'); if (!t.children.length) return;
+  S.g.forEach((g, i) => {
+    const n = g.cumleler.filter(c => c.t.trim()).length, k = g.cumleler.filter(c => c.t.trim() && c.tag === 'kanit').length;
+    t.children[i].querySelector('.c').textContent = n ? `${n} cümle · ${k} kanıt` : 'boş';
+  });
+}
+function renderG() {
+  const t = $('#gtabs'); t.innerHTML = '';
+  S.g.forEach((g, i) => { const b = document.createElement('button'); b.innerHTML = `Gerekçe ${i + 1}<span class="c"></span>`; b.className = i === S.gi ? 'on' : ''; b.onclick = () => { S.gi = i; save(); renderG(); }; t.appendChild(b); });
+  updTabs();
+  const g = S.g[S.gi], p = $('#gpanel'); p.innerHTML = '';
+  const c = document.createElement('div'); c.className = 'card';
+  c.innerHTML = `<label>Gerekçe ${S.gi + 1} <small>· ana kararı destekleyen tek bir iddia</small></label>`;
+  const inp = document.createElement('textarea'); inp.value = g.baslik; inp.placeholder = ['Örn. rekabet ya da ekosistem açısından...', 'Örn. farklılaşma ya da kontrol açısından...', 'Örn. finansal açıdan...'][S.gi];
+  inp.style.fontWeight = '600'; inp.style.minHeight = '56px';
+  inp.addEventListener('input', () => { g.baslik = inp.value; grow(inp); save(); updWC(); });
+  c.appendChild(inp);
+  const lab = document.createElement('label'); lab.innerHTML = 'Destekleyen cümleler <small>· her birini etiketleyin</small>'; c.appendChild(lab);
+  const host = document.createElement('div'); c.appendChild(host);
+  sentList(host, g.cumleler, i => i === 0 ? 'Örn. vaka dosyasındaki bir rakam ya da olgu (Tablo/Şekil)...' : 'Bu kanıttan ne sonuç çıkarıyorsunuz?');
+  p.appendChild(c);
+  requestAnimationFrame(() => grow(inp));
+}
+function renderR() { sentList($('#rpanel'), S.risk, () => 'Bir risk ya da uygulama koşulu...'); }
+
+/* ---------- Kelime sayısı ---------- */
+const allText = () => [S.durum, S.komp, S.soru, S.karar, ...S.g.flatMap(g => [g.baslik, ...g.cumleler.map(c => c.t)]), S.alt, S.uyg, ...S.risk.map(c => c.t)];
+const wcount = () => allText().reduce((a, s) => a + words(s), 0);
+function updWC() { const n = wcount(), e = $('#wc'); e.textContent = n; e.style.color = n < 400 ? 'var(--navy)' : n <= 600 ? 'var(--ok)' : 'var(--red)'; }
+
+/* ---------- Kontroller ---------- */
+// Vaka dosyasında geçen tüm sayılar (Nokia_Ogrenci_Vaka_v6_1)
+const CASE_NUMS = new Set('0,40 1 1,8 1.197 1.300 1.535 1.639 1.850 10 10,4 100 100,3 11 11,3 11,4 111,6 12 12,0 12,3 12,4 14 14,4 14,9 147 15 15,0 15,4 15,7 156 16 16,0 172,4 186 1865 187 19 19,9 2 2,7 2,9 2.070 2.368 2.436 20 2000 2006 2007 2008 2009 2010 2011 21 22 22,7 24 24,9 25 27 27.853 28 29.134 296,6 3 3,1 3,8 3,9 3.197 3.204 3.247 3.299 3.314 3.503 3.670 3.988 30,2 30,6 301 31 32 32,4 32,6 32,9 34 34,3 35.099 350 37,6 39 4 4,2 4,9 4.452 4.774 4.966 40 40.984 400 42.446 431,8 44,4 452,9 46,6 46,9 47,5 48 499 5 5,9 5.816 5.863 5.909 5.968 50.710 51.058 599 6 6,1 6,8 6.820 6.996 600 67,2 686 7 7,3 7.033 7.985 76 8 8,7 80,9 891 9 9,8 908 95'.split(' '));
+function normNum(tok) {
+  // "12.3" → "12,3" (ondalık nokta), "1300" → "1.300", "12,30" → "12,3"
+  let s = tok;
+  if (/^\d+\.\d{1,2}$/.test(s)) s = s.replace('.', ',');
+  let [i, d] = s.split(',');
+  i = i.replace(/\./g, '');
+  if (i.length > 3 && !(+i >= 1800 && +i <= 2100)) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  if (d !== undefined) { d = d.replace(/0+$/, ''); if (!d) d = undefined; }
+  return d === undefined ? i : i + ',' + d;
+}
+function numIssues(text) {
+  const out = [];
+  const re = /(\d[\d.,]*\d|\d)/g; let m;
+  while ((m = re.exec(text))) {
+    let tok = m[1].replace(/[.,]$/, '');
+    const before = text.slice(Math.max(0, m.index - 8), m.index).toLowerCase();
+    if (/(tablo|şekil|bölüm|ç)\s*$/.test(before)) continue;
+    if (/^\d$/.test(tok)) continue;
+    if (/^(19|20)\d\d$/.test(tok)) continue; // yıllar tarih denetiminde
+    const n = normNum(tok);
+    if (CASE_NUMS.has(n) || CASE_NUMS.has(tok)) continue;
+    if (/^\d+,\d+$/.test(n) && CASE_NUMS.has(n.replace(/,(\d)$/, ',$10'))) continue;
+    out.push(tok);
+  }
+  return out;
+}
+const MONTHS = 'Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık';
+function dateIssues(text) {
+  const out = [];
+  (text.match(/\b(201[2-9]|202\d)\b/g) || []).forEach(x => out.push(x));
+  (text.match(new RegExp('(' + MONTHS + ')\\s+2011', 'gi')) || []).forEach(x => out.push(x));
+  (text.match(/(1[2-9]|2\d)\s*Şubat\s*2011/gi) || []).forEach(x => out.push(x));
+  (text.match(/lumia/gi) || []).forEach(x => out.push(x));
+  return out;
+}
+function checks() {
+  const C = [], n = wcount();
+  C.push({ s: S.ad.trim() && S.no.trim() ? 'ok' : 'bad', t: 'Ad ve öğrenci numarası', d: S.ad.trim() && S.no.trim() ? '' : 'Adım 1\'de doldurun.' });
+  const kw = words(S.karar);
+  C.push({ s: !S.karar.trim() ? 'bad' : kw > 45 ? 'warn' : 'ok', t: 'Ana karar', d: !S.karar.trim() ? 'Piramidin tepesi boş.' : kw > 45 ? `Ana karar ${kw} kelime: tek ve kısa bir cümleye indirmeyi deneyin.` : '' });
+  C.push({ s: S.durum.trim() && S.komp.trim() ? 'ok' : 'warn', t: 'Durum ve komplikasyon', d: S.durum.trim() && S.komp.trim() ? '' : 'Giriş eksik kalmış.' });
+  const gb = S.g.filter(g => g.baslik.trim()).length;
+  C.push({ s: gb === 3 ? 'ok' : 'bad', t: 'Üç gerekçe', d: gb === 3 ? '' : `${gb}/3 gerekçe yazıldı.` });
+  const noK = S.g.map((g, i) => g.cumleler.some(c => c.t.trim() && c.tag === 'kanit') ? 0 : i + 1).filter(Boolean);
+  C.push({ s: noK.length ? 'warn' : 'ok', t: 'Her gerekçede en az bir kanıt', d: noK.length ? 'Kanıtsız gerekçe: ' + noK.join(', ') : '' });
+  const all = [...S.g.flatMap(g => g.cumleler), ...S.risk].filter(c => c.t.trim());
+  const un = all.filter(c => !c.tag).length;
+  C.push({ s: un ? 'warn' : all.length ? 'ok' : 'bad', t: 'Cümle etiketleri', d: un ? `${un} cümle etiketsiz.` : all.length ? `${all.filter(c => c.tag === 'kanit').length} kanıt · ${all.filter(c => c.tag === 'cikarim').length} çıkarım · ${all.filter(c => c.tag === 'varsayim').length} varsayım` : 'Henüz cümle yok.' });
+  if (all.length && !all.some(c => c.tag === 'varsayim')) C.push({ s: 'warn', t: 'Varsayım', d: 'Hiç varsayım etiketlemediniz. Her stratejik karar bazı varsayımlara dayanır; bunları açıkça yazmak raporu güçlendirir.' });
+  C.push({ s: n >= 400 && n <= 600 ? 'ok' : 'warn', t: 'Uzunluk', d: n < 400 ? `${n} kelime: ${400 - n} kelime daha gerekli.` : n > 600 ? `${n} kelime: ${n - 600} kelime fazla.` : `${n} kelime` });
+  // sayı denetimi: kanıt cümleleri sıkı, serbest metin bilgi amaçlı
+  const kan = all.filter(c => c.tag === 'kanit').flatMap(c => numIssues(c.t));
+  const free = [S.durum, S.komp, S.karar, ...S.g.map(g => g.baslik), S.alt, S.uyg].flatMap(numIssues);
+  C.push({ s: kan.length ? 'warn' : 'ok', t: 'Kanıt cümlelerindeki rakamlar', d: kan.length ? 'Dosyada bulunamadı: ' + [...new Set(kan)].map(x => `<em>${esc(x)}</em>`).join(' ') + '. Rakamı kontrol edin. Kendi hesabınızsa cümleyi “çıkarım” olarak etiketleyin.' : 'Kanıt olarak verilen rakamlar dosyayla eşleşiyor.' });
+  if (free.length) C.push({ s: 'warn', t: 'Diğer bölümlerdeki rakamlar', d: 'Dosyada doğrudan geçmiyor: ' + [...new Set(free)].map(x => `<em>${esc(x)}</em>`).join(' ') + '. Hesapladıysanız nasıl hesapladığınızı belirtin.' });
+  const di = [...new Set(allText().flatMap(dateIssues))];
+  C.push({ s: di.length ? 'bad' : 'ok', t: '10 Şubat 2011 sınırı', d: di.length ? 'Karar tarihinden sonrasına işaret ediyor olabilir: ' + di.map(x => `<em>${esc(x)}</em>`).join(' ') : 'Karar tarihinden sonraya ait ifade bulunmadı.' });
+  return C;
+}
+function renderCheck() {
+  const n = wcount();
+  $('#wc2').innerHTML = `<b style="color:var(--navy);font-size:18px">${n}</b> kelime`;
+  $('#wbar').style.width = Math.min(100, n / 7) + '%';
+  $('#wbar').style.background = n < 400 ? 'var(--teal)' : n <= 600 ? 'var(--ok)' : 'var(--red)';
+  $('#checks').innerHTML = checks().map(c => `<div class="chk ${c.s}"><span class="i">${c.s === 'ok' ? '✓' : '!'}</span><div><b>${c.t}</b>${c.d ? `<div class="d">${c.d}</div>` : ''}</div></div>`).join('');
+  $('#pyr').innerHTML = pyramidSVG();
+}
+function clip(s, n) { s = (s || '').trim().replace(/\s+/g, ' '); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+function wrapSVG(s, max) { const w = s.split(' '), L = []; let l = ''; for (const x of w) { if ((l + ' ' + x).trim().length > max) { if (l) L.push(l); l = x; } else l = (l + ' ' + x).trim(); } if (l) L.push(l); return L; }
+function pyramidSVG() {
+  const top = wrapSVG(clip(S.karar, 140) || 'Ana karar', 46).slice(0, 3);
+  let o = `<svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif">`;
+  o += `<rect x="20" y="6" width="320" height="${22 + top.length * 15}" rx="10" fill="#18364B"/>`;
+  top.forEach((l, i) => o += `<text x="180" y="${26 + i * 15}" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">${esc(l)}</text>`);
+  const yb = 28 + top.length * 15;
+  S.g.forEach((g, i) => {
+    const x = 6 + i * 118, cx = x + 55;
+    o += `<path d="M180 ${yb} V${yb + 14} H${cx} V${yb + 28}" fill="none" stroke="#087E83" stroke-width="1.5"/>`;
+    const L = wrapSVG(clip(g.baslik, 70) || `Gerekçe ${i + 1}`, 19).slice(0, 4);
+    o += `<rect x="${x}" y="${yb + 28}" width="110" height="${16 + 4 * 13}" rx="8" fill="#fff" stroke="#087E83" stroke-width="1.5"/>`;
+    L.forEach((l, j) => o += `<text x="${cx}" y="${yb + 44 + j * 13}" text-anchor="middle" fill="#14232F" font-size="10" font-weight="600">${esc(l)}</text>`);
+    const cs = g.cumleler.filter(c => c.t.trim()), k = cs.filter(c => c.tag === 'kanit').length, c2 = cs.filter(c => c.tag === 'cikarim').length, v = cs.filter(c => c.tag === 'varsayim').length;
+    const y3 = yb + 28 + 16 + 52 + 10;
+    [['K', k, '#087E83'], ['Ç', c2, '#18364B'], ['V', v, '#C9661A']].forEach(([a, b, col], j) => {
+      o += `<rect x="${x + 4 + j * 35}" y="${y3}" width="32" height="20" rx="10" fill="${b ? col : '#DCE9EC'}"/><text x="${x + 20 + j * 35}" y="${y3 + 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${b ? '#fff' : '#5B6B78'}">${a} ${b}</text>`;
+    });
+  });
+  return o + `</svg>`;
+}
+
+/* ---------- PDF (tarayıcıda; kütüphanesiz) ---------- */
+const PW = 1240, PH = 1754, SC = 1.3, M = 96, FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif';
+let pdfFile = null;
+function invalidatePdf() { if (pdfFile) { pdfFile = null; $('#ready').classList.add('hide'); $('#mk').textContent = 'PDF\'i yeniden hazırla'; } }
+
+function layoutPages() {
+  const pages = []; let ctx, y;
+  const now = new Date(), stamp = now.toLocaleDateString('tr-TR') + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  function newPage() {
+    const c = document.createElement('canvas'); c.width = PW * SC; c.height = PH * SC;
+    ctx = c.getContext('2d'); ctx.scale(SC, SC); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, PW, PH);
+    ctx.textBaseline = 'alphabetic';
+    pages.push(c);
+    if (pages.length === 1) {
+      ctx.fillStyle = '#18364B'; ctx.fillRect(0, 0, PW, 190);
+      ctx.fillStyle = '#087E83'; ctx.fillRect(0, 190, PW, 8);
+      ctx.fillStyle = '#fff'; ctx.font = `800 30px ${FONT}`; ctx.fillText('BURDUR MEHMET AKİF ERSOY ÜNİVERSİTESİ', M, 78);
+      ctx.font = `500 23px ${FONT}`; ctx.fillStyle = '#CFE3E8'; ctx.fillText('Ekonomi ve Finans Bölümü  ·  Ekonomi ve Finans Vaka Analizi  ·  8. Hafta', M, 118);
+      ctx.fillText('Minto Piramidi Karar Raporu  ·  Nokia Vakası', M, 152);
+      y = 258;
+      ctx.fillStyle = '#18364B'; ctx.font = `800 40px ${FONT}`; ctx.fillText('Nokia Yönetim Kuruluna Karar Raporu', M, y); y += 44;
+      ctx.fillStyle = '#5B6B78'; ctx.font = `400 23px ${FONT}`; ctx.fillText('Bilgi seti: 10 Şubat 2011 itibarıyla', M, y); y += 34;
+      ctx.fillStyle = '#F1F6F7'; roundRect(M, y, PW - 2 * M, 92, 14); ctx.fill();
+      ctx.fillStyle = '#5B6B78'; ctx.font = `700 17px ${FONT}`;
+      ctx.fillText('AD SOYAD', M + 26, y + 34); ctx.fillText('ÖĞRENCİ NO', M + 480, y + 34); ctx.fillText('OLUŞTURULDU', M + 720, y + 34);
+      ctx.fillStyle = '#14232F'; ctx.font = `700 25px ${FONT}`;
+      ctx.fillText(clip(S.ad, 30) || '—', M + 26, y + 70); ctx.fillText(clip(S.no, 16) || '—', M + 480, y + 70);
+      ctx.font = `500 21px ${FONT}`; ctx.fillText(stamp + '  ·  ' + wcount() + ' kelime', M + 720, y + 70);
+      y += 128;
+    } else {
+      ctx.fillStyle = '#18364B'; ctx.font = `700 18px ${FONT}`; ctx.fillText('Nokia · Minto karar raporu', M, 64);
+      ctx.fillStyle = '#5B6B78'; ctx.font = `400 18px ${FONT}`; const r = `${clip(S.ad, 40)} · ${clip(S.no, 16)}`; ctx.fillText(r, PW - M - ctx.measureText(r).width, 64);
+      ctx.fillStyle = '#C9D5DB'; ctx.fillRect(M, 80, PW - 2 * M, 2);
+      y = 128;
+    }
+  }
+  function roundRect(x, yy, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, yy); ctx.arcTo(x + w, yy, x + w, yy + h, r); ctx.arcTo(x + w, yy + h, x, yy + h, r); ctx.arcTo(x, yy + h, x, yy, r); ctx.arcTo(x, yy, x + w, yy, r); ctx.closePath(); }
+  function lines(text, font, maxW) {
+    ctx.font = font; const out = [];
+    String(text || '').split(/\n+/).forEach(par => {
+      const w = par.trim().split(/\s+/); let l = '';
+      w.forEach(x => { const t = l ? l + ' ' + x : x; if (ctx.measureText(t).width > maxW && l) { out.push(l); l = x; } else l = t; });
+      if (l) out.push(l);
+    });
+    return out;
+  }
+  const BOTTOM = PH - 110;
+  function need(h) { if (y + h > BOTTOM) newPage(); }
+  function heading(t) { need(90); y += 18; ctx.fillStyle = '#087E83'; ctx.fillRect(M, y - 22, 6, 28); ctx.fillStyle = '#18364B'; ctx.font = `800 28px ${FONT}`; ctx.fillText(t, M + 18, y); y += 40; }
+  function para(text, o = {}) {
+    const x = M + (o.indent || 0), w = PW - M - x - (o.padR || 0), lh = o.lh || 34, font = o.font || `400 24px ${FONT}`;
+    const L = lines(text || '—', font, w - (o.tag ? 132 : 0));
+    L.forEach((l, i) => {
+      need(lh);
+      if (i === 0 && o.label) { ctx.fillStyle = '#5B6B78'; ctx.font = `700 17px ${FONT}`; ctx.fillText(o.label.toUpperCase(), x, y); y += 26; need(lh); }
+      if (i === 0 && o.tag) {
+        const col = { kanit: '#087E83', cikarim: '#18364B', varsayim: '#C9661A' }[o.tag] || '#B8322A';
+        const tx = o.tag ? TAGS[o.tag] : 'ETİKETSİZ';
+        ctx.fillStyle = col; roundRect(x, y - 21, 118, 28, 14); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = `800 15px ${FONT}`; const tw = ctx.measureText((tx || 'Etiketsiz').toUpperCase()).width; ctx.fillText((tx || 'Etiketsiz').toUpperCase(), x + 59 - tw / 2, y - 2);
+      }
+      ctx.fillStyle = o.color || '#14232F'; ctx.font = font; ctx.fillText(l, x + (o.tag ? 132 : 0), y); y += lh;
+    });
+    y += o.after ?? 12;
+  }
+  function untaggedPara(c) { para(c.t, { tag: c.tag || 'x', indent: 24 }); }
+
+  newPage();
+  // Piramit
+  heading('Piramit');
+  const topL = lines(S.karar || '—', `700 23px ${FONT}`, PW - 2 * M - 60);
+  const th = 30 + topL.length * 31;
+  need(th + 230);
+  ctx.fillStyle = '#18364B'; roundRect(M, y, PW - 2 * M, th, 14); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = `700 23px ${FONT}`; topL.forEach((l, i) => { const tw = ctx.measureText(l).width; ctx.fillText(l, PW / 2 - tw / 2, y + 38 + i * 31); });
+  y += th;
+  const bw = (PW - 2 * M - 40) / 3, bh = 170;
+  ctx.strokeStyle = '#087E83'; ctx.lineWidth = 3;
+  S.g.forEach((g, i) => {
+    const bx = M + i * (bw + 20), cx = bx + bw / 2;
+    ctx.beginPath(); ctx.moveTo(PW / 2, y); ctx.lineTo(PW / 2, y + 20); ctx.lineTo(cx, y + 20); ctx.lineTo(cx, y + 40); ctx.stroke();
+    ctx.fillStyle = '#F1F6F7'; roundRect(bx, y + 40, bw, bh, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#087E83'; ctx.font = `800 16px ${FONT}`; ctx.fillText('GEREKÇE ' + (i + 1), bx + 18, y + 70);
+    const L = lines(g.baslik || '—', `600 19px ${FONT}`, bw - 36).slice(0, 5);
+    ctx.fillStyle = '#14232F'; ctx.font = `600 19px ${FONT}`; L.forEach((l, j) => ctx.fillText(l, bx + 18, y + 100 + j * 25));
+  });
+  y += 40 + bh + 30;
+
+  heading('Giriş');
+  para(S.durum, { label: 'Durum' });
+  para(S.komp, { label: 'Komplikasyon' });
+  para(S.soru, { label: 'Soru', font: `600 24px ${FONT}` });
+  para(S.karar, { label: 'Cevap · Ana karar', font: `700 24px ${FONT}`, color: '#18364B', after: 18 });
+
+  S.g.forEach((g, i) => {
+    heading('Gerekçe ' + (i + 1));
+    para(g.baslik, { font: `700 24px ${FONT}`, color: '#18364B', after: 14 });
+    g.cumleler.filter(c => c.t.trim()).forEach(untaggedPara);
+    y += 6;
+  });
+  heading('Neden diğer seçenekler değil?'); para(S.alt);
+  heading('Uygulama ve izleme'); para(S.uyg);
+  heading('Riskler'); S.risk.filter(c => c.t.trim()).forEach(untaggedPara); if (!S.risk.some(c => c.t.trim())) para('—');
+
+  // Kontrol özeti
+  const C = checks();
+  heading('Otomatik kontrol özeti');
+  para('Bu bölüm atölye tarafından otomatik üretilmiştir; puan değildir.', { font: `italic 400 19px ${FONT}`, color: '#5B6B78', lh: 28 });
+  C.forEach(c => {
+    const d = c.d.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    para(`${c.s === 'ok' ? '✓' : '!'}  ${c.t}${d ? ': ' + d : ''}`, { font: `400 19px ${FONT}`, lh: 27, after: 4, color: c.s === 'ok' ? '#1E7F4F' : c.s === 'warn' ? '#8A5A00' : '#B8322A' });
+  });
+
+  // altbilgi
+  pages.forEach((c, i) => {
+    const x = c.getContext('2d');
+    x.fillStyle = '#C9D5DB'; x.fillRect(M, PH - 78, PW - 2 * M, 1.5);
+    x.fillStyle = '#5B6B78'; x.font = `400 16px ${FONT}`;
+    x.fillText('Minto Rapor Atölyesi · Claude Code ile kodlanmıştır · Rapor öğrencinin cihazında oluşturulmuştur', M, PH - 48);
+    const p = `${i + 1} / ${pages.length}`; x.fillText(p, PW - M - x.measureText(p).width, PH - 48);
+  });
+  return pages;
+}
+
+function toJpeg(c) { return new Promise(r => c.toBlob(b => b.arrayBuffer().then(a => r(new Uint8Array(a))), 'image/jpeg', 0.86)); }
+async function buildPdf(pages) {
+  const enc = new TextEncoder(), chunks = [], offs = []; let len = 0;
+  const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; chunks.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); body(); put('\nendobj\n'); };
+  put(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  const n = pages.length, W = 595.28, H = 841.89;
+  const kids = pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+  obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => put(`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`));
+  for (let i = 0; i < n; i++) {
+    const p = 3 + i * 3, jpg = await toJpeg(pages[i]);
+    const cs = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(p, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${p + 2} 0 R >> >> /Contents ${p + 1} 0 R >>`));
+    obj(p + 1, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(p + 2, () => { put(`<< /Type /XObject /Subtype /Image /Width ${pages[i].width} /Height ${pages[i].height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); put(jpg); put('\nendstream'); });
+  }
+  const info = 3 + n * 3;
+  obj(info, () => put('<< /Title (Nokia Minto Karar Raporu) /Producer (Minto Rapor Atolyesi) >>'));
+  const xref = len, size = info + 1;
+  let x = `xref\n0 ${size}\n0000000000 65535 f \n`;
+  for (let i = 1; i < size; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+  put(x + `trailer\n<< /Size ${size} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+const asciiName = s => (s || '').replace(/[ğĞ]/g, m => m === 'ğ' ? 'g' : 'G').replace(/[üÜ]/g, m => m === 'ü' ? 'u' : 'U').replace(/[şŞ]/g, m => m === 'ş' ? 's' : 'S').replace(/ı/g, 'i').replace(/İ/g, 'I').replace(/[öÖ]/g, m => m === 'ö' ? 'o' : 'O').replace(/[çÇ]/g, m => m === 'ç' ? 'c' : 'C').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+
+$('#mk').onclick = async () => {
+  if (!S.ad.trim() || !S.no.trim()) { toast('Önce ad ve öğrenci numarasını yazın.'); go(0); setTimeout(() => $('#ad').focus(), 400); return; }
+  const b = $('#mk'); b.disabled = true; b.textContent = 'Hazırlanıyor…';
+  try {
+    const pages = layoutPages();
+    const blob = await buildPdf(pages);
+    const name = `Nokia_Minto_${asciiName(S.ad) || 'Ogrenci'}_${asciiName(S.no) || 'No'}.pdf`;
+    pdfFile = new File([blob], name, { type: 'application/pdf' });
+    const th = $('#thumbs'); th.innerHTML = '';
+    pages.forEach(c => { const im = new Image(); im.src = c.toDataURL('image/jpeg', .5); th.appendChild(im); });
+    $('#ready').classList.remove('hide');
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: [pdfFile] }));
+    $('#share').classList.toggle('hide', !canShare);
+    $('#dlhint').textContent = canShare ? 'Paylaş menüsü açılmazsa PDF\'i indirin; sonra WhatsApp\'ta 📎 → Belge ile ekleyin.' : 'Bu tarayıcı doğrudan paylaşımı desteklemiyor. PDF\'i indirin; sonra WhatsApp\'ta 📎 → Belge ile ekleyin.';
+    b.textContent = `PDF hazır · ${pages.length} sayfa · ${(blob.size / 1024 / 1024).toFixed(1)} MB`;
+    window.__pdfReady = true;
+  } catch (e) { b.textContent = 'PDF\'i hazırla'; toast('PDF oluşturulamadı: ' + e.message); }
+  b.disabled = false;
+};
+$('#share').onclick = async () => {
+  if (!pdfFile) return;
+  try { await navigator.share({ files: [pdfFile], title: 'Nokia Minto raporu', text: `Nokia Minto raporu · ${S.ad} · ${S.no}` }); toast('Paylaşım menüsü açıldı.'); }
+  catch (e) { if (e.name !== 'AbortError') { toast('Paylaşım açılamadı. PDF\'i indirip WhatsApp\'tan ekleyin.'); } }
+};
+$('#dl').onclick = () => {
+  if (!pdfFile) return;
+  const u = URL.createObjectURL(pdfFile), a = document.createElement('a');
+  a.href = u; a.download = pdfFile.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+  toast('PDF indirildi: ' + pdfFile.name);
+};
+$('#reset').onclick = () => {
+  if (!confirm('Bu telefondaki taslak silinsin mi? Bu işlem geri alınamaz.')) return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  S = structuredClone(DEF); document.querySelectorAll('[data-f]').forEach(el => el.value = S[el.dataset.f] || ''); invalidatePdf(); updWC(); go(0);
+};
+
+/* ---------- Başlat ---------- */
+updWC(); { const q = location.search.match(/[?&]step=(\d)/); go(q ? +q[1] : (S.step || 0)); }
+if (/[?&]demo\b/.test(location.search) && /[?&]pdf\b/.test(location.search)) {
+  (async () => { const pages = layoutPages(); const blob = await buildPdf(pages); const r = new FileReader(); r.onload = () => { const pre = document.createElement('pre'); pre.id = 'pdfout'; pre.textContent = r.result; document.body.appendChild(pre); }; r.readAsDataURL(blob); })();
+}
+</script>
+</body>
+</html>
