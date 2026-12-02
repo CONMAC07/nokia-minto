@@ -90,8 +90,8 @@ nav .wc b{font-size:17px;color:var(--navy);display:block}
 <main>
 <!-- 1 -->
 <section data-t="Başla">
-  <h2>Yönetim kurulu yarın toplanıyor.</h2>
-  <p class="lead">10 Şubat 2011 akşamısınız. Nokia yönetim kuruluna 400–600 kelimelik bir karar raporu yazacaksınız. Rapor Minto Piramidi düzeninde olacak: önce karar, sonra gerekçeler, en sonda kanıtlar.</p>
+  <h2>Karar yarın açıklanacak.</h2>
+  <p class="lead">10 Şubat 2011 akşamı. Nokia stratejisini yarın Londra'daki strateji ve finans toplantısında açıklayacak. Nokia yönetim kuruluna 400–600 kelimelik bir karar raporu yazacaksınız. Rapor Minto Piramidi düzeninde olacak: önce karar, sonra gerekçeler, en sonda kanıtlar.</p>
   <div class="card">
     <label for="ad">Ad Soyad</label>
     <input id="ad" data-f="ad" autocomplete="name" placeholder="Adınız ve soyadınız">
@@ -104,23 +104,23 @@ nav .wc b{font-size:17px;color:var(--navy);display:block}
       <li>Yalnızca vaka dosyasındaki bilgileri kullanın.</li>
       <li>10 Şubat 2011'den sonra olanları kullanmayın.</li>
       <li>Dosyada olmayan sözleşme koşulu, maliyet ya da teklifi gerçekmiş gibi yazmayın.</li>
-      <li>Her cümleyi etiketleyin: <b>kanıt</b>, <b>çıkarım</b> ya da <b>varsayım</b>.</li>
+      <li>Gerekçe ve risk cümlelerini etiketleyin: <b>kanıt</b>, <b>çıkarım</b> ya da <b>varsayım</b>.</li>
     </ul>
   </div>
   <div class="card light">
     <div class="k">Gizlilik</div>
-    <p style="font-size:14.5px">Yazdıklarınız hiçbir sunucuya gönderilmez. Rapor bu telefonda saklanır ve PDF burada oluşturulur. PDF'i kime göndereceğinizi siz seçersiniz. Öğretim elemanının numarası bu sayfada yer almaz.</p>
+    <p style="font-size:14.5px">Yazdıklarınız hiçbir sunucuya gönderilmez. Rapor bu telefonda saklanır ve PDF burada oluşturulur. PDF'yi kime göndereceğinizi siz seçersiniz. Öğretim elemanının numarası bu sayfada yer almaz.</p>
   </div>
 </section>
 
 <!-- 2 -->
 <section data-t="Giriş">
   <h2>Giriş ve ana karar</h2>
-  <p class="lead">Minto girişi dört adımda okuyucuyu karara getirir: <b>Durum → Komplikasyon → Soru → Cevap</b>.</p>
+  <p class="lead">Minto girişi dört adımda okuyucuyu karara getirir: <b>Durum → Karmaşıklık → Soru → Cevap</b>.</p>
   <div class="card">
     <label for="durum">Durum <small>· herkesin kabul ettiği arka plan</small></label>
     <textarea id="durum" data-f="durum" placeholder="Nokia'nın bugünkü konumu..."></textarea>
-    <label for="komp">Komplikasyon <small>· durumu değiştiren gelişme</small></label>
+    <label for="komp">Karmaşıklık <small>· durumu değiştiren gelişme</small></label>
     <textarea id="komp" data-f="komp" placeholder="Ne değişti, neden şimdi karar gerekiyor?"></textarea>
     <label for="soru">Soru</label>
     <textarea id="soru" data-f="soru"></textarea>
@@ -168,16 +168,16 @@ nav .wc b{font-size:17px;color:var(--navy);display:block}
     <div class="meter"><i id="wbar"></i><span class="z" style="left:57.14%"></span><span class="z" style="left:85.71%"></span></div>
   </div>
   <div class="card"><div class="k">Otomatik kontroller</div><div id="checks"></div>
-    <div class="hint" style="margin-top:8px">Kontroller puan vermez; yalnızca gözden kaçanları gösterir. Uyarılar PDF'e de yazılır.</div></div>
+    <div class="hint" style="margin-top:8px">Kontroller puan vermez; yalnızca gözden kaçanları gösterir. Uyarılar PDF'ye de yazılır.</div></div>
   <div class="card navy">
     <div class="k">Teslim</div>
-    <p style="font-size:14.5px;margin-bottom:10px">1) PDF'i hazırlayın. 2) Paylaş'a dokunun, WhatsApp'ı seçin ve derste söylenen kişiye ya da gruba gönderin.</p>
-    <button class="btn big sec" id="mk">PDF'i hazırla</button>
+    <p style="font-size:14.5px;margin-bottom:10px">1) PDF'yi hazırlayın. 2) Paylaş'a dokunun, WhatsApp'ı seçin ve derste söylenen kişiye ya da gruba gönderin.</p>
+    <button class="btn big sec" id="mk">PDF'yi hazırla</button>
     <div id="ready" class="hide">
       <div class="thumbs" id="thumbs"></div>
       <button class="btn big wa" id="share">Paylaş → WhatsApp</button>
-      <button class="btn big sec" id="dl">PDF'i telefona indir</button>
-      <p style="font-size:13px;color:#B9D3DA;margin-top:6px" id="dlhint">Paylaş menüsü açılmazsa PDF'i indirin; sonra WhatsApp'ta 📎 → Belge ile ekleyin.</p>
+      <button class="btn big sec" id="dl">PDF'yi telefona indir</button>
+      <p style="font-size:13px;color:#B9D3DA;margin-top:6px" id="dlhint">Paylaş menüsü açılmazsa PDF'yi indirin; sonra WhatsApp'ta 📎 → Belge ile ekleyin.</p>
     </div>
   </div>
   <p class="note"><button class="btn sec" id="reset" style="font-size:13px;padding:8px 12px">Bu telefondaki taslağı sil</button></p>
@@ -196,14 +196,15 @@ nav .wc b{font-size:17px;color:var(--navy);display:block}
 <script>
 'use strict';
 /* ---------- Durum ---------- */
-const KEY = 'nokia-minto-v1';
+const DEMO = /[?&]demo\b/.test(location.search);
+const KEY = DEMO ? 'nokia-minto-demo' : 'nokia-minto-v1';
 const TAGS = { kanit: 'Kanıt', cikarim: 'Çıkarım', varsayim: 'Varsayım' };
 const blankG = () => ({ baslik: '', cumleler: [{ t: '', tag: '' }, { t: '', tag: '' }] });
 const DEF = { ad: '', no: '', durum: '', komp: '', soru: 'Nokia, akıllı telefon pazarında hangi platformla rekabet etmeli ve bu geçişi nasıl yönetmeli?', karar: '', g: [blankG(), blankG(), blankG()], alt: '', uyg: '', risk: [{ t: '', tag: '' }], step: 0, gi: 0 };
 let S;
-try { S = Object.assign(structuredClone(DEF), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = structuredClone(DEF); }
+try { S = Object.assign(structuredClone(DEF), DEMO ? {} : JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = structuredClone(DEF); }
 let saveT;
-const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 250); invalidatePdf(); };
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (DEMO) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 250); invalidatePdf(); };
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -233,7 +234,7 @@ $('#next').onclick = () => go(S.step === secs.length - 1 ? 0 : S.step + 1);
 /* ---------- Test modu (?demo) ---------- */
 if (/[?&]demo\b/.test(location.search)) {
   Object.assign(S, { ad: 'Deneme Öğrenci', no: '2026000000', durum: 'Nokia 2010’da 100,3 milyon gelişmiş cihaz sevk etti ve bilançosu güçlü.', komp: 'Pazar daha hızlı büyüdüğü için pay %40’tan %31’e geriledi; ortalama fiyat 186 avrodan 156 avroya düştü.', karar: 'Deneme amaçlı ana karar cümlesi: yönetim kurulu bir platform kararı vermelidir.', alt: 'Deneme metni.', uyg: 'Deneme metni, 2013 yılında ölçülecek.',
-    g: [{ baslik: 'Rekabet gerekçesi (deneme)', cumleler: [{ t: 'Pay %40’tan %31’e geriledi (Şekil 1).', tag: 'kanit' }, { t: 'Fark 5,2 puan.', tag: 'kanit' }] }, { baslik: 'Farklılaşma gerekçesi (deneme)', cumleler: [{ t: 'Çıkarım cümlesi ğüşıöç İĞÜŞÖÇ.', tag: 'cikarim' }] }, { baslik: 'Finansal gerekçe (deneme)', cumleler: [{ t: 'Nakit ve likit varlıklar 12,3 milyar avro.', tag: 'kanit' }, { t: 'Varsayım cümlesi.', tag: 'varsayim' }] }],
+    g: [{ baslik: 'Rekabet gerekçesi (deneme)', cumleler: [{ t: 'Pay %40’tan %31’e geriledi (Şekil 1).', tag: 'kanit' }, { t: 'Fark 9 puan.', tag: 'cikarim' }] }, { baslik: 'Farklılaşma gerekçesi (deneme)', cumleler: [{ t: 'Çıkarım cümlesi ğüşıöç İĞÜŞÖÇ.', tag: 'cikarim' }] }, { baslik: 'Finansal gerekçe (deneme)', cumleler: [{ t: 'Nakit ve likit varlıklar 12,3 milyar avro.', tag: 'kanit' }, { t: 'Varsayım cümlesi.', tag: 'varsayim' }] }],
     risk: [{ t: 'Etiketsiz risk cümlesi.', tag: '' }] });
 }
 
@@ -301,7 +302,7 @@ function updWC() { const n = wcount(), e = $('#wc'); e.textContent = n; e.style.
 
 /* ---------- Kontroller ---------- */
 // Vaka dosyasında geçen tüm sayılar (Nokia_Ogrenci_Vaka_v6_1)
-const CASE_NUMS = new Set('0,40 1 1,8 1.197 1.300 1.535 1.639 1.850 10 10,4 100 100,3 11 11,3 11,4 111,6 12 12,0 12,3 12,4 14 14,4 14,9 147 15 15,0 15,4 15,7 156 16 16,0 172,4 186 1865 187 19 19,9 2 2,7 2,9 2.070 2.368 2.436 20 2000 2006 2007 2008 2009 2010 2011 21 22 22,7 24 24,9 25 27 27.853 28 29.134 296,6 3 3,1 3,8 3,9 3.197 3.204 3.247 3.299 3.314 3.503 3.670 3.988 30,2 30,6 301 31 32 32,4 32,6 32,9 34 34,3 35.099 350 37,6 39 4 4,2 4,9 4.452 4.774 4.966 40 40.984 400 42.446 431,8 44,4 452,9 46,6 46,9 47,5 48 499 5 5,9 5.816 5.863 5.909 5.968 50.710 51.058 599 6 6,1 6,8 6.820 6.996 600 67,2 686 7 7,3 7.033 7.985 76 8 8,7 80,9 891 9 9,8 908 95'.split(' '));
+const CASE_NUMS = new Set('0,40 1 1,8 1.197 1.300 1.535 1.639 1.850 10 10,4 100 100,3 11 11,3 11,4 111,6 12 12,0 12,3 12,4 14 14,4 14,9 147 15 15,0 15,4 15,7 156 16 16,0 172,4 186 1865 187 19 19,9 2 2,7 2,9 2.070 2.368 2.436 20 2000 2006 2007 2008 2009 2010 2011 21 22 22,7 24 24,9 25 27 27.853 28 29.134 296,6 3 3,1 3,8 3,9 3.197 3.204 3.247 3.299 3.314 3.503 3.670 3.988 30,2 30,6 301 31 32 32,4 32,6 32,9 34 34,3 35.099 350 37,6 39 4 4,2 4,9 4.452 4.774 4.966 40 40.984 400 42.446 431,8 44,4 452,9 46,6 46,9 47,5 48 499 5 5,9 5.816 5.863 5.909 5.968 50.710 51.058 599 6 6,1 6,8 6.820 6.996 600 67,2 686 7 7,3 7.033 7.985 76 8 8,7 80,9 891 9 9,8 908 95 36 136 38 3.310 350.000'.split(' '));
 function normNum(tok) {
   // "12.3" → "12,3" (ondalık nokta), "1300" → "1.300", "12,30" → "12,3"
   let s = tok;
@@ -319,7 +320,7 @@ function numIssues(text) {
     let tok = m[1].replace(/[.,]$/, '');
     const before = text.slice(Math.max(0, m.index - 8), m.index).toLowerCase();
     if (/(tablo|şekil|bölüm|ç)\s*$/.test(before)) continue;
-    if (/^\d$/.test(tok)) continue;
+    if (/^\d$/.test(tok) && text[m.index - 1] !== '%') continue;
     if (/^(19|20)\d\d$/.test(tok)) continue; // yıllar tarih denetiminde
     const n = normNum(tok);
     if (CASE_NUMS.has(n) || CASE_NUMS.has(tok)) continue;
@@ -333,16 +334,22 @@ function dateIssues(text) {
   const out = [];
   (text.match(/\b(201[2-9]|202\d)\b/g) || []).forEach(x => out.push(x));
   (text.match(new RegExp('(' + MONTHS + ')\\s+2011', 'gi')) || []).forEach(x => out.push(x));
-  (text.match(/(1[2-9]|2\d)\s*Şubat\s*2011/gi) || []).forEach(x => out.push(x));
+  (text.match(/\b(1[2-9]|2\d)\s*Şubat(?!\s*(19\d\d|200\d|2010))(\s*2011)?/gi) || []).forEach(x => out.push(x));
+  (text.match(/\b(\d{1,2})[./-](\d{1,2})[./-](20\d\d)\b/g) || []).forEach(x => {
+    const [d, mo, yr] = x.split(/[./-]/).map(Number);
+    if (yr > 2011 || (yr === 2011 && (mo > 2 || (mo === 2 && d > 11)))) out.push(x);
+  });
   (text.match(/lumia/gi) || []).forEach(x => out.push(x));
   return out;
 }
+// 11 Şubat: toplantı vakada önceden duyurulmuş bir olay; sonucu yazılmamalı
+const feb11 = text => text.match(/\b11\s*Şubat(?!\s*(19\d\d|200\d|2010))(\s*2011)?|\b11[./-]0?2[./-]2011\b/gi) || [];
 function checks() {
   const C = [], n = wcount();
   C.push({ s: S.ad.trim() && S.no.trim() ? 'ok' : 'bad', t: 'Ad ve öğrenci numarası', d: S.ad.trim() && S.no.trim() ? '' : 'Adım 1\'de doldurun.' });
   const kw = words(S.karar);
   C.push({ s: !S.karar.trim() ? 'bad' : kw > 45 ? 'warn' : 'ok', t: 'Ana karar', d: !S.karar.trim() ? 'Piramidin tepesi boş.' : kw > 45 ? `Ana karar ${kw} kelime: tek ve kısa bir cümleye indirmeyi deneyin.` : '' });
-  C.push({ s: S.durum.trim() && S.komp.trim() ? 'ok' : 'warn', t: 'Durum ve komplikasyon', d: S.durum.trim() && S.komp.trim() ? '' : 'Giriş eksik kalmış.' });
+  C.push({ s: S.durum.trim() && S.komp.trim() ? 'ok' : 'warn', t: 'Durum ve karmaşıklık', d: S.durum.trim() && S.komp.trim() ? '' : 'Giriş eksik kalmış.' });
   const gb = S.g.filter(g => g.baslik.trim()).length;
   C.push({ s: gb === 3 ? 'ok' : 'bad', t: 'Üç gerekçe', d: gb === 3 ? '' : `${gb}/3 gerekçe yazıldı.` });
   const noK = S.g.map((g, i) => g.cumleler.some(c => c.t.trim() && c.tag === 'kanit') ? 0 : i + 1).filter(Boolean);
@@ -354,11 +361,12 @@ function checks() {
   C.push({ s: n >= 400 && n <= 600 ? 'ok' : 'warn', t: 'Uzunluk', d: n < 400 ? `${n} kelime: ${400 - n} kelime daha gerekli.` : n > 600 ? `${n} kelime: ${n - 600} kelime fazla.` : `${n} kelime` });
   // sayı denetimi: kanıt cümleleri sıkı, serbest metin bilgi amaçlı
   const kan = all.filter(c => c.tag === 'kanit').flatMap(c => numIssues(c.t));
-  const free = [S.durum, S.komp, S.karar, ...S.g.map(g => g.baslik), S.alt, S.uyg].flatMap(numIssues);
-  C.push({ s: kan.length ? 'warn' : 'ok', t: 'Kanıt cümlelerindeki rakamlar', d: kan.length ? 'Dosyada bulunamadı: ' + [...new Set(kan)].map(x => `<em>${esc(x)}</em>`).join(' ') + '. Rakamı kontrol edin. Kendi hesabınızsa cümleyi “çıkarım” olarak etiketleyin.' : 'Kanıt olarak verilen rakamlar dosyayla eşleşiyor.' });
+  const free = [S.durum, S.komp, S.soru, S.karar, ...S.g.map(g => g.baslik), S.alt, S.uyg].flatMap(numIssues);
+  C.push({ s: kan.length ? 'warn' : 'ok', t: 'Kanıt cümlelerindeki rakamlar', d: kan.length ? 'Dosyada bulunamadı: ' + [...new Set(kan)].map(x => `<em>${esc(x)}</em>`).join(' ') + '. Rakamı kontrol edin. Kendi hesabınızsa cümleyi “çıkarım” olarak etiketleyin.' : 'Kanıt cümlelerindeki rakamların hepsi vaka dosyasında geçiyor. Araç yalnızca rakamın dosyada bulunup bulunmadığına bakar; doğru göstergeye, döneme ve birime ait olduğunu siz kontrol edin.' });
   if (free.length) C.push({ s: 'warn', t: 'Diğer bölümlerdeki rakamlar', d: 'Dosyada doğrudan geçmiyor: ' + [...new Set(free)].map(x => `<em>${esc(x)}</em>`).join(' ') + '. Hesapladıysanız nasıl hesapladığınızı belirtin.' });
   const di = [...new Set(allText().flatMap(dateIssues))];
-  C.push({ s: di.length ? 'bad' : 'ok', t: '10 Şubat 2011 sınırı', d: di.length ? 'Karar tarihinden sonrasına işaret ediyor olabilir: ' + di.map(x => `<em>${esc(x)}</em>`).join(' ') : 'Karar tarihinden sonraya ait ifade bulunmadı.' });
+  const f11 = [...new Set(allText().flatMap(feb11))];
+  C.push({ s: di.length ? 'bad' : f11.length ? 'warn' : 'ok', t: '10 Şubat 2011 sınırı', d: (di.length ? 'Karar tarihinden sonrasına işaret ediyor olabilir: ' + di.map(x => `<em>${esc(x)}</em>`).join(' ') + '. ' : '') + (f11.length ? '11 Şubat geçiyor: o günkü toplantı vakada önceden duyurulmuş bir plandır; toplantıda ne açıklandığını yazmadığınızdan emin olun.' : '') || 'Taranan biçimlerde (yıl, ay adı, gün.ay.yıl) karar tarihinden sonraya ait ifade bulunmadı.' });
   return C;
 }
 function renderCheck() {
@@ -394,8 +402,8 @@ function pyramidSVG() {
 
 /* ---------- PDF (tarayıcıda; kütüphanesiz) ---------- */
 const PW = 1240, PH = 1754, SC = 1.3, M = 96, FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif';
-let pdfFile = null;
-function invalidatePdf() { if (pdfFile) { pdfFile = null; $('#ready').classList.add('hide'); $('#mk').textContent = 'PDF\'i yeniden hazırla'; } }
+let pdfFile = null, pdfGen = 0;
+function invalidatePdf() { pdfGen++; if (pdfFile) { pdfFile = null; $('#ready').classList.add('hide'); $('#mk').textContent = 'PDF\'yi yeniden hazırla'; } }
 
 function layoutPages() {
   const pages = []; let ctx, y;
@@ -446,12 +454,12 @@ function layoutPages() {
     const L = lines(text || '—', font, w - (o.tag ? 132 : 0));
     L.forEach((l, i) => {
       need(lh);
-      if (i === 0 && o.label) { ctx.fillStyle = '#5B6B78'; ctx.font = `700 17px ${FONT}`; ctx.fillText(o.label.toUpperCase(), x, y); y += 26; need(lh); }
+      if (i === 0 && o.label) { ctx.fillStyle = '#5B6B78'; ctx.font = `700 17px ${FONT}`; ctx.fillText(o.label.toLocaleUpperCase('tr-TR'), x, y); y += 26; need(lh); }
       if (i === 0 && o.tag) {
         const col = { kanit: '#087E83', cikarim: '#18364B', varsayim: '#C9661A' }[o.tag] || '#B8322A';
         const tx = o.tag ? TAGS[o.tag] : 'ETİKETSİZ';
         ctx.fillStyle = col; roundRect(x, y - 21, 118, 28, 14); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = `800 15px ${FONT}`; const tw = ctx.measureText((tx || 'Etiketsiz').toUpperCase()).width; ctx.fillText((tx || 'Etiketsiz').toUpperCase(), x + 59 - tw / 2, y - 2);
+        ctx.fillStyle = '#fff'; ctx.font = `800 15px ${FONT}`; const tw = ctx.measureText((tx || 'Etiketsiz').toLocaleUpperCase('tr-TR')).width; ctx.fillText((tx || 'Etiketsiz').toLocaleUpperCase('tr-TR'), x + 59 - tw / 2, y - 2);
       }
       ctx.fillStyle = o.color || '#14232F'; ctx.font = font; ctx.fillText(l, x + (o.tag ? 132 : 0), y); y += lh;
     });
@@ -482,7 +490,7 @@ function layoutPages() {
 
   heading('Giriş');
   para(S.durum, { label: 'Durum' });
-  para(S.komp, { label: 'Komplikasyon' });
+  para(S.komp, { label: 'Karmaşıklık' });
   para(S.soru, { label: 'Soru', font: `600 24px ${FONT}` });
   para(S.karar, { label: 'Cevap · Ana karar', font: `700 24px ${FONT}`, color: '#18364B', after: 18 });
 
@@ -516,7 +524,7 @@ function layoutPages() {
   return pages;
 }
 
-function toJpeg(c) { return new Promise(r => c.toBlob(b => b.arrayBuffer().then(a => r(new Uint8Array(a))), 'image/jpeg', 0.86)); }
+function toJpeg(c) { return new Promise((r, j) => c.toBlob(b => b ? b.arrayBuffer().then(a => r(new Uint8Array(a)), j) : j(new Error('sayfa görüntüsü oluşturulamadı')), 'image/jpeg', 0.86)); }
 async function buildPdf(pages) {
   const enc = new TextEncoder(), chunks = [], offs = []; let len = 0;
   const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; chunks.push(b); len += b.length; };
@@ -547,8 +555,10 @@ $('#mk').onclick = async () => {
   if (!S.ad.trim() || !S.no.trim()) { toast('Önce ad ve öğrenci numarasını yazın.'); go(0); setTimeout(() => $('#ad').focus(), 400); return; }
   const b = $('#mk'); b.disabled = true; b.textContent = 'Hazırlanıyor…';
   try {
+    const gen = pdfGen;
     const pages = layoutPages();
     const blob = await buildPdf(pages);
+    if (gen !== pdfGen) { b.disabled = false; b.textContent = 'PDF\'yi yeniden hazırla'; toast('Hazırlarken metin değişti; PDF\'yi yeniden hazırlayın.'); return; }
     const name = `Nokia_Minto_${asciiName(S.ad) || 'Ogrenci'}_${asciiName(S.no) || 'No'}.pdf`;
     pdfFile = new File([blob], name, { type: 'application/pdf' });
     const th = $('#thumbs'); th.innerHTML = '';
@@ -556,16 +566,16 @@ $('#mk').onclick = async () => {
     $('#ready').classList.remove('hide');
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [pdfFile] }));
     $('#share').classList.toggle('hide', !canShare);
-    $('#dlhint').textContent = canShare ? 'Paylaş menüsü açılmazsa PDF\'i indirin; sonra WhatsApp\'ta 📎 → Belge ile ekleyin.' : 'Bu tarayıcı doğrudan paylaşımı desteklemiyor. PDF\'i indirin; sonra WhatsApp\'ta 📎 → Belge ile ekleyin.';
+    $('#dlhint').textContent = canShare ? 'Paylaş menüsü açılmazsa PDF\'yi indirin; sonra WhatsApp\'ta 📎 → Belge ile ekleyin.' : 'Bu tarayıcı doğrudan paylaşımı desteklemiyor. PDF\'yi indirin; sonra WhatsApp\'ta 📎 → Belge ile ekleyin.';
     b.textContent = `PDF hazır · ${pages.length} sayfa · ${(blob.size / 1024 / 1024).toFixed(1)} MB`;
     window.__pdfReady = true;
-  } catch (e) { b.textContent = 'PDF\'i hazırla'; toast('PDF oluşturulamadı: ' + e.message); }
+  } catch (e) { b.textContent = 'PDF\'yi hazırla'; toast('PDF oluşturulamadı: ' + e.message); }
   b.disabled = false;
 };
 $('#share').onclick = async () => {
   if (!pdfFile) return;
   try { await navigator.share({ files: [pdfFile], title: 'Nokia Minto raporu', text: `Nokia Minto raporu · ${S.ad} · ${S.no}` }); toast('Paylaşım menüsü açıldı.'); }
-  catch (e) { if (e.name !== 'AbortError') { toast('Paylaşım açılamadı. PDF\'i indirip WhatsApp\'tan ekleyin.'); } }
+  catch (e) { if (e.name !== 'AbortError') { toast('Paylaşım açılamadı. PDF\'yi indirip WhatsApp\'tan ekleyin.'); } }
 };
 $('#dl').onclick = () => {
   if (!pdfFile) return;
