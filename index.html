@@ -90,10 +90,10 @@ nav .wc b{font-size:17px;color:var(--navy);display:block}
 <main>
 <!-- 1 -->
 <section data-t="Başla">
-  <h2>Karar yarın açıklanacak.</h2>
+  <h2>Nokia stratejisini yarın açıklayacak.</h2>
   <p class="lead">10 Şubat 2011 akşamı. Nokia stratejisini yarın Londra'daki strateji ve finans toplantısında açıklayacak. Nokia yönetim kuruluna 400–600 kelimelik bir karar raporu yazacaksınız. Rapor Minto Piramidi düzeninde olacak: önce karar, sonra gerekçeler, en sonda kanıtlar.</p>
   <div class="card">
-    <label for="ad">Ad Soyad</label>
+    <label for="ad">Ad ve soyad</label>
     <input id="ad" data-f="ad" autocomplete="name" placeholder="Adınız ve soyadınız">
     <label for="no">Öğrenci numarası</label>
     <input id="no" data-f="no" inputmode="numeric" placeholder="Öğrenci numaranız">
@@ -137,7 +137,7 @@ nav .wc b{font-size:17px;color:var(--navy);display:block}
 <section data-t="Gerekçe">
   <h2>Üç gerekçe</h2>
   <p class="lead">Her gerekçe ana kararı destekleyen bir iddiadır. Altına onu taşıyan cümleleri yazın ve her cümleyi etiketleyin.</p>
-  <div class="legend"><span><b style="background:var(--teal)"></b>Kanıt: dosyadaki olgu ya da rakam</span><span><b style="background:var(--navy)"></b>Çıkarım: kanıttan vardığınız sonuç</span><span><b style="background:var(--orange)"></b>Varsayım: doğru kabul ettiğiniz ama kanıtlanmamış</span></div>
+  <div class="legend"><span><b style="background:var(--teal)"></b>Kanıt: dosyadaki olgu ya da rakam</span><span><b style="background:var(--navy)"></b>Çıkarım: kanıttan vardığınız sonuç</span><span><b style="background:var(--orange)"></b>Varsayım: doğru kabul ettiğiniz, ancak henüz kanıtlanmamış bir önerme</span></div>
   <div class="tabs" id="gtabs"></div>
   <div id="gpanel"></div>
 </section>
@@ -183,7 +183,7 @@ nav .wc b{font-size:17px;color:var(--navy);display:block}
   <p class="note"><button class="btn sec" id="reset" style="font-size:13px;padding:8px 12px">Bu telefondaki taslağı sil</button></p>
 </section>
 
-<p class="foot">Ekonomi ve Finans Vaka Analizi · 8. hafta<br>Bu atölye Claude Code ile kodlanmıştır. Veriler yalnızca bu cihazda işlenir.</p>
+<p class="foot">Ekonomi ve Finans Vaka Analizi · 8. hafta<br>Vaka, ders tasarımı ve atölye fikri: Dr. Hakan KIRBAŞ. Atölye, Dr. Hakan KIRBAŞ’ın tasarımına göre Claude Code ile kodlanmıştır. Veriler yalnızca bu cihazda işlenir.</p>
 </main>
 
 <nav>
@@ -234,7 +234,7 @@ $('#next').onclick = () => go(S.step === secs.length - 1 ? 0 : S.step + 1);
 /* ---------- Test modu (?demo) ---------- */
 if (/[?&]demo\b/.test(location.search)) {
   Object.assign(S, { ad: 'Deneme Öğrenci', no: '2026000000', durum: 'Nokia 2010’da 100,3 milyon gelişmiş cihaz sevk etti ve bilançosu güçlü.', komp: 'Pazar daha hızlı büyüdüğü için pay %40’tan %31’e geriledi; ortalama fiyat 186 avrodan 156 avroya düştü.', karar: 'Deneme amaçlı ana karar cümlesi: yönetim kurulu bir platform kararı vermelidir.', alt: 'Deneme metni.', uyg: 'Deneme metni, 2013 yılında ölçülecek.',
-    g: [{ baslik: 'Rekabet gerekçesi (deneme)', cumleler: [{ t: 'Pay %40’tan %31’e geriledi (Şekil 1).', tag: 'kanit' }, { t: 'Fark 9 puan.', tag: 'cikarim' }] }, { baslik: 'Farklılaşma gerekçesi (deneme)', cumleler: [{ t: 'Çıkarım cümlesi ğüşıöç İĞÜŞÖÇ.', tag: 'cikarim' }] }, { baslik: 'Finansal gerekçe (deneme)', cumleler: [{ t: 'Nakit ve likit varlıklar 12,3 milyar avro.', tag: 'kanit' }, { t: 'Varsayım cümlesi.', tag: 'varsayim' }] }],
+    g: [{ baslik: 'Rekabet gerekçesi (deneme)', cumleler: [{ t: 'Pay %40’tan %31’e geriledi (Şekil 1).', tag: 'kanit' }, { t: 'Fark 9 yüzde puanı.', tag: 'cikarim' }] }, { baslik: 'Farklılaşma gerekçesi (deneme)', cumleler: [{ t: 'Çıkarım cümlesi ğüşıöç İĞÜŞÖÇ.', tag: 'cikarim' }] }, { baslik: 'Finansal gerekçe (deneme)', cumleler: [{ t: 'Nakit ve likit varlıklar 12,3 milyar avro.', tag: 'kanit' }, { t: 'Varsayım cümlesi.', tag: 'varsayim' }] }],
     risk: [{ t: 'Etiketsiz risk cümlesi.', tag: '' }] });
 }
 
@@ -329,12 +329,50 @@ function numIssues(text) {
   }
   return out;
 }
+// Tablo 3: gösterge ile değerin birlikte doğru olup olmadığı (ör. "net satış 6.996" → 6.996 net nakittir)
+const T3 = [
+  ['Cihaz ve Hizmetler net satışları', /cihaz ve hizmetler[^.;]{0,40}?net satış\w*/gi, ['35.099', '27.853', '29.134']],
+  ['Cihaz ve Hizmetler faaliyet kârı', /cihaz ve hizmetler[^.;]{0,40}?faaliyet kâr\w*(?!\s*marj)/gi, ['5.816', '3.314', '3.299']],
+  ['NSN faaliyet kârı', /(nokia siemens|nsn)[^.;]{0,40}?(faaliyet )?(kâr|zarar)\w*/gi, ['301', '1.639', '686']],
+  ['düzeltilmiş faaliyet kârı', /düzeltilmiş (faaliyet )?kâr\w*(?!\s*marj)/gi, ['7.033', '3.503', '3.204']],
+  ['faaliyetlerden nakit akışı', /faaliyetlerden (net )?nakit akış\w*/gi, ['3.197', '3.247', '4.774']],
+  ['net nakit', /net nakit\w*/gi, ['2.368', '3.670', '6.996']],
+  ['Ar-Ge giderleri', /ar-?ge\w*/gi, ['5.968', '5.909', '5.863']],
+  ['net kâr', /net kâr\w*/gi, ['3.988', '891', '1.850']],
+  ['IFRS faaliyet kârı', /faaliyet kâr\w*(?!\s*marj)/gi, ['4.966', '1.197', '2.070']],
+  ['net satışlar', /net satış\w*/gi, ['50.710', '40.984', '42.446']],
+];
+const T3ALL = new Map(T3.flatMap(([n, , v]) => v.map(x => [x, n])));
+function t3Issues(text) {
+  const out = [];
+  String(text || '').split(/(?<=[;!?])\s+|(?<=\.)\s+(?=[A-ZÇĞİÖŞÜ])/).forEach(cl => {
+    let rest = cl; const hits = [];
+    T3.forEach(([n, re, v]) => { rest = rest.replace(re, m => { hits.push([n, v]); return ' '.repeat(m.length); }); });
+    // birim: binlik ayraçlı sayı + "milyar" (ör. 3.204 milyar) neredeyse her zaman milyon olmalı
+    (cl.match(/\b\d{1,3}(\.\d{3})+\s*milyar/gi) || []).forEach(x => out.push(`“${x}”: binlik ayraçlı bir tutarın birimi büyük olasılıkla “milyon” olmalı`));
+    // pay bağlamında %100'ü aşan değer
+    (cl.match(/pay\w*[^.;%]{0,40}%\s?(\d+)|%\s?(\d+)[^.;%]{0,30}pay/gi) || []).forEach(x => { const v = +(x.match(/%\s?(\d+)/)[1]); if (v > 100) out.push(`“${x.trim()}”: pazar payı %100’ü aşamaz`); });
+    if (hits.length !== 1) return;                 // gösterge yok ya da birden çok: belirsiz, atla
+    const [name, vals] = hits[0];
+    (cl.match(/\d{1,3}(\.\d{3})+|\b\d{3,4}\b/g) || []).forEach(x => {
+      const n = normNum(x);
+      if (/^(19|20)\d\d$/.test(x)) return;
+      if (T3ALL.has(n) && !vals.includes(n)) out.push(`“${name}” ile birlikte geçen ${n}, Tablo 3’te “${T3ALL.get(n)}” değeridir`);
+    });
+  });
+  return out;
+}
 const MONTHS = 'Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık';
 function dateIssues(text) {
   const out = [];
   (text.match(/\b(201[2-9]|202\d)\b/g) || []).forEach(x => out.push(x));
   (text.match(new RegExp('(' + MONTHS + ')\\s+2011', 'gi')) || []).forEach(x => out.push(x));
   (text.match(/\b(1[2-9]|2\d)\s*Şubat(?!\s*(19\d\d|200\d|2010))(\s*2011)?/gi) || []).forEach(x => out.push(x));
+  (text.match(/\b20\d\d-\d{1,2}-\d{1,2}\b/g) || []).forEach(x => { // yıl-ay-gün
+    const [yr, mo, d] = x.split('-').map(Number);
+    if (yr > 2011 || (yr === 2011 && (mo > 2 || (mo === 2 && d > 11)))) out.push(x);
+  });
+  (text.match(/Şubat\s+2011(['’]?(in|ın))?\s+(sonu|sonunda|sonuna|ikinci yarısı|ikinci yarısında)/gi) || []).forEach(x => out.push(x));
   (text.match(/\b(\d{1,2})[./-](\d{1,2})[./-](20\d\d)\b/g) || []).forEach(x => {
     const [d, mo, yr] = x.split(/[./-]/).map(Number);
     if (yr > 2011 || (yr === 2011 && (mo > 2 || (mo === 2 && d > 11)))) out.push(x);
@@ -363,6 +401,8 @@ function checks() {
   const kan = all.filter(c => c.tag === 'kanit').flatMap(c => numIssues(c.t));
   const free = [S.durum, S.komp, S.soru, S.karar, ...S.g.map(g => g.baslik), S.alt, S.uyg].flatMap(numIssues);
   C.push({ s: kan.length ? 'warn' : 'ok', t: 'Kanıt cümlelerindeki rakamlar', d: kan.length ? 'Dosyada bulunamadı: ' + [...new Set(kan)].map(x => `<em>${esc(x)}</em>`).join(' ') + '. Rakamı kontrol edin. Kendi hesabınızsa cümleyi “çıkarım” olarak etiketleyin.' : 'Kanıt cümlelerindeki rakamların hepsi vaka dosyasında geçiyor. Araç yalnızca rakamın dosyada bulunup bulunmadığına bakar; doğru göstergeye, döneme ve birime ait olduğunu siz kontrol edin.' });
+  const t3 = [...new Set(allText().flatMap(t3Issues))];
+  C.push({ s: t3.length ? 'warn' : 'ok', t: 'Gösterge, değer ve birim', d: t3.length ? t3.map(esc).join('<br>') + '<br>Rakamın ait olduğu göstergeyi ve birimini kontrol edin.' : 'Tablo 3 göstergeleriyle birlikte yazılan değerlerde uyumsuzluk bulunmadı (yalnızca bu tablo taranır).' });
   if (free.length) C.push({ s: 'warn', t: 'Diğer bölümlerdeki rakamlar', d: 'Dosyada doğrudan geçmiyor: ' + [...new Set(free)].map(x => `<em>${esc(x)}</em>`).join(' ') + '. Hesapladıysanız nasıl hesapladığınızı belirtin.' });
   const di = [...new Set(allText().flatMap(dateIssues))];
   const f11 = [...new Set(allText().flatMap(feb11))];
@@ -518,7 +558,7 @@ function layoutPages() {
     const x = c.getContext('2d');
     x.fillStyle = '#C9D5DB'; x.fillRect(M, PH - 78, PW - 2 * M, 1.5);
     x.fillStyle = '#5B6B78'; x.font = `400 16px ${FONT}`;
-    x.fillText('Minto Rapor Atölyesi · Claude Code ile kodlanmıştır · Rapor öğrencinin cihazında oluşturulmuştur', M, PH - 48);
+    x.fillText('Minto Rapor Atölyesi · Tasarım ve içerik: Dr. Hakan KIRBAŞ · Claude Code ile kodlandı · Öğrencinin cihazında oluşturuldu', M, PH - 48);
     const p = `${i + 1} / ${pages.length}`; x.fillText(p, PW - M - x.measureText(p).width, PH - 48);
   });
   return pages;
