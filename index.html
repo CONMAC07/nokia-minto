@@ -183,7 +183,7 @@ nav .wc b{font-size:17px;color:var(--navy);display:block}
   <p class="note"><button class="btn sec" id="reset" style="font-size:13px;padding:8px 12px">Bu telefondaki taslağı sil</button></p>
 </section>
 
-<p class="foot">Ekonomi ve Finans Vaka Analizi · 8. hafta<br>Vaka, ders tasarımı ve atölye fikri: Dr. Hakan KIRBAŞ. Atölye, Dr. Hakan KIRBAŞ’ın tasarımına göre Claude Code ile kodlanmıştır. Veriler yalnızca bu cihazda işlenir.</p>
+<p class="foot">Ekonomi ve Finans Vaka Analizi · 8. hafta<br>Dr. Hakan KIRBAŞ: fikir, ders tasarımı ve içerik · Claude Code ile kodlandı · Veriler yalnızca bu cihazda işlenir.</p>
 </main>
 
 <nav>
@@ -355,18 +355,44 @@ function t3Issues(text) {
     (cl.match(/pay\w*[^.;%]{0,40}%\s?(\d+)|%\s?(\d+)[^.;%]{0,30}pay/gi) || []).forEach(x => { const v = +(x.match(/%\s?(\d+)/)[1]); if (v > 100) out.push(`“${x.trim()}”: pazar payı %100’ü aşamaz`); });
     if (!hits.length) return;
     hits.sort((x, y) => x.at - y.at);
-    const yrs = [...new Set((rest.match(/\b(2008|2009|2010)\b/g) || []).map(Number))];
-    const re = /([+−-]\s?)?(\d{1,3}(?:\.\d{3})+|\b\d{3,4}\b)/g; let m;
+    // yıl aralıkları (2008–2010) tek bir yıl değildir: yıl eşleştirmesine katılmaz
+    rest = rest.replace(/\b(2008|2009)\s*[–-]\s*(2009|2010)\b/g, x => ' '.repeat(x.length));
+    const yrs = []; let y; const yre = /\b(2008|2009|2010)\b/g;
+    while ((y = yre.exec(rest))) yrs.push({ y: +y[1], at: y.index });
+    const amts = []; const re = /([+−-]\s?)?(\d{1,3}(?:\.\d{3})+|\b\d{3,4}\b)/g; let m;
     while ((m = re.exec(rest))) {
       const raw = m[2], n = normNum(raw);
       if (/^(19|20)\d\d$/.test(raw) || !T3ALL.has(n)) continue;
-      // değer, kendisinden önceki en yakın göstergeye aittir (yoksa ilk göstergeye)
-      const h = [...hits].reverse().find(x => x.at < m.index) || hits[0];
-      const [own, yr] = T3ALL.get(n);
-      if (!h.v.includes(n)) { out.push(`“${h.n}” ile birlikte geçen ${n}, Tablo 3’te ${yr} “${own}” değeridir`); continue; }
-      if (yrs.length === 1 && yrs[0] !== 2008 + h.v.indexOf(n)) out.push(`${n}, Tablo 3’te “${h.n}” göstergesinin ${2008 + h.v.indexOf(n)} değeridir; cümlede ${yrs[0]} yazıyor`);
-      if (h.n === T3NEG && !(m[1] && !m[1].startsWith('+')) && !/zarar/i.test(cl)) out.push(`NSN faaliyet sonucu Tablo 3’te negatiftir (−${n} milyon €): eksi işaretiyle ya da “zarar” olarak yazın`);
+      // eksi işareti yalnızca önünde bir sayı yoksa işarettir ("2.070 − 1.197" bir çıkarmadır)
+      const prev = (rest.slice(0, m.index).match(/(\d[\d.,]*)\s*$/) || [])[1]; // önündeki sayı (yıl değilse çıkarma)
+      const neg = !!(m[1] && !m[1].startsWith('+') && !(prev && !/^(19|20)\d\d$/.test(prev)));
+      const signAmb = neg && /^-\s/.test(m[1]); // "Net nakit - 6.996": ayraç mı eksi mi belli değil
+      amts.push({ n, at: m.index, neg: neg && !signAmb, signAmb });
     }
+    // Yıl eşleştirmesi kesin sayılan üç kalıp:
+    //  (a) tek yıl, tek tutar; (b) "2008'de, 2009'da ve 2010'da sırasıyla A, B, C" (önce bütün yıllar, sonra eşit sayıda tutar);
+    //  (c) "2009'da A, 2010'da B" (her tutarın hemen önünde kendi yılı var). Bunların dışında yıl tahmin edilir ve
+    //  uyuşmazlık kesin uyarı yerine "karar verilemedi" olarak bildirilir.
+    const betw = amts.map((a, i) => yrs.filter(y => y.at > (i ? amts[i - 1].at : -1) && y.at < a.at));
+    const listForm = yrs.length > 1 && yrs.length === amts.length && Math.max(...yrs.map(y => y.at)) < Math.min(...amts.map(a => a.at));
+    const pairForm = amts.length > 1 && betw.every(b => b.length === 1);
+    amts.forEach((a, i) => {
+      let yr = null, sure = false;
+      if (yrs.length === 1 && amts.length === 1) { yr = yrs[0].y; sure = true; }
+      else if (listForm) { yr = yrs[i].y; sure = true; }
+      else if (pairForm) { yr = betw[i][0].y; sure = true; }
+      else if (yrs.length) { const p = [...yrs].reverse().find(x => x.at < a.at); yr = p ? p.y : null; }
+      // gösterge: tutardan önceki en yakın gösterge (yoksa ilk gösterge)
+      const h = [...hits].reverse().find(x => x.at < a.at) || hits[0];
+      const [own, oyr] = T3ALL.get(a.n);
+      if (!h.v.includes(a.n)) { out.push(`“${h.n}” ile birlikte geçen ${a.n}, Tablo 3’te ${oyr} “${own}” değeridir`); return; }
+      const hy = 2008 + h.v.indexOf(a.n);
+      if (sure && yr !== hy) out.push(`${a.n}, Tablo 3’te “${h.n}” göstergesinin ${hy} değeridir; cümlede ${yr} yılıyla eşleşiyor`);
+      else if (!sure && yrs.length && yr !== hy) out.push(`Karar verilemedi: ${a.n} (“${h.n}”, Tablo 3’te ${hy}) değerinin cümlede hangi yıla ait olduğu kesin çıkarılamadı; yılı tutarın hemen önüne yazarsanız denetim karar verebilir`);
+      if (a.signAmb && (h.n === T3NEG ? !/zarar/i.test(cl) : true)) out.push(`Karar verilemedi: ${a.n} önündeki “-” eksi işareti mi ayraç mı belirlenemedi (Tablo 3’te ${h.n === T3NEG ? 'negatif' : 'pozitif'}); eksiyi sayıya bitişik yazın ya da ayracı kaldırın`);
+      else if (h.n === T3NEG) { if (!a.neg && !/zarar/i.test(cl)) out.push(`NSN faaliyet sonucu Tablo 3’te negatiftir (−${a.n} milyon €): eksi işaretiyle ya da “zarar” olarak yazın`); }
+      else if (a.neg) out.push(`“${h.n}” ${hy} değeri Tablo 3’te pozitiftir (${a.n} milyon €); cümlede eksi işaretiyle yazılmış`);
+    });
   });
   return out;
 }
@@ -410,7 +436,7 @@ function checks() {
   const free = [S.durum, S.komp, S.soru, S.karar, ...S.g.map(g => g.baslik), S.alt, S.uyg].flatMap(numIssues);
   C.push({ s: kan.length ? 'warn' : 'ok', t: 'Kanıt cümlelerindeki rakamlar', d: kan.length ? 'Dosyada bulunamadı: ' + [...new Set(kan)].map(x => `<em>${esc(x)}</em>`).join(' ') + '. Rakamı kontrol edin. Kendi hesabınızsa cümleyi “çıkarım” olarak etiketleyin.' : 'Kanıt cümlelerindeki rakamların hepsi vaka dosyasında geçiyor. Araç yalnızca rakamın dosyada bulunup bulunmadığına bakar; doğru göstergeye, döneme ve birime ait olduğunu siz kontrol edin.' });
   const t3 = [...new Set(allText().flatMap(t3Issues))];
-  C.push({ s: t3.length ? 'warn' : 'ok', t: 'Gösterge, değer ve birim', d: t3.length ? t3.map(esc).join('<br>') + '<br>Rakamın ait olduğu göstergeyi ve birimini kontrol edin.' : 'Tablo 3 göstergeleriyle birlikte yazılan değerlerde gösterge, yıl, işaret ya da birim uyumsuzluğu bulunmadı (yalnızca bu tablo taranır; her değer kendinden önceki en yakın göstergeyle eşleştirilir).' });
+  C.push({ s: t3.length ? 'warn' : 'ok', t: 'Gösterge, değer ve birim', d: t3.length ? t3.map(esc).join('<br>') + '<br>Rakamın ait olduğu göstergeyi, yılı, işareti ve birimi kontrol edin.' : 'Tablo 3 göstergeleriyle birlikte yazılan değerlerde gösterge, yıl, işaret ya da birim uyumsuzluğu bulunmadı (yalnızca bu tablo taranır; her değer kendinden önceki en yakın göstergeyle eşleştirilir; yıl yalnızca açık kalıplarda denetlenir, belirsiz durumda “Karar verilemedi” yazılır).' });
   if (free.length) C.push({ s: 'warn', t: 'Diğer bölümlerdeki rakamlar', d: 'Dosyada doğrudan geçmiyor: ' + [...new Set(free)].map(x => `<em>${esc(x)}</em>`).join(' ') + '. Hesapladıysanız nasıl hesapladığınızı belirtin.' });
   const di = [...new Set(allText().flatMap(dateIssues))];
   const f11 = [...new Set(allText().flatMap(feb11))];
