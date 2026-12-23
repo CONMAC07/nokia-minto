@@ -1,0 +1,324 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Peloton · Kısa quiz</title>
+<style>
+:root{--ink:#17120F;--paper:#F3ECDF;--red:#D42A1E;--yel:#F5C23B;--blue:#1F4E8C;--kraft:#8A6A4A;--rec:#FFFDF8}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--paper);color:var(--ink);font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif}
+body{-webkit-user-select:none;user-select:none}
+#app{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;justify-content:space-between;font:700 13px Menlo,monospace;letter-spacing:.06em;border-bottom:4px solid var(--ink);padding-bottom:8px;margin-bottom:16px}
+h1{font:800 34px/1.05 "Avenir Next Condensed","Arial Narrow",sans-serif}
+.k{font:700 13px Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
+.q{font-size:19px;font-weight:700;line-height:1.3;margin:10px 0 14px}
+label{display:block;font:700 13px Menlo,monospace;margin-top:14px}
+input,textarea{width:100%;font:600 20px "Avenir Next",Arial,sans-serif;padding:12px;border:4px solid var(--ink);background:var(--rec);border-radius:0;margin-top:6px;-webkit-user-select:text;user-select:text}
+textarea{height:150px;font-size:17px}
+.btn{display:block;width:100%;margin-top:16px;font:800 22px "Avenir Next Condensed","Arial Narrow",sans-serif;letter-spacing:.04em;padding:16px;border:4px solid var(--ink);background:var(--ink);color:var(--paper);box-shadow:6px 6px 0 var(--kraft)}
+.btn[disabled]{opacity:.4;box-shadow:none}
+.opt{position:relative;display:flex;align-items:center;width:100%;text-align:left;margin-top:12px;min-height:64px;padding:10px 12px 10px 64px;border:4px solid var(--ink);background:var(--rec);font:600 16px/1.25 "Avenir Next",Arial,sans-serif;color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.opt .l{position:absolute;left:0;top:0;bottom:0;width:50px;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 26px "Avenir Next Condensed","Arial Narrow",sans-serif}
+.opt .l i{font:400 9px Menlo;letter-spacing:2px}
+.opt.stp{border-style:dashed;border-radius:16px}.opt.stp .l{border-radius:10px 0 0 10px}
+.rec small{display:block;font-size:12px;line-height:1.3;margin-bottom:4px}
+.opt.sel{background:var(--yel)}.opt.ok{background:var(--blue);color:#fff}.opt.lock{box-shadow:none;opacity:.55}.opt.lock.sel{opacity:1}
+.mx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.mx .opt{min-height:96px;padding:34px 8px 10px 10px;font-size:14px;margin-top:0}.mx .opt .l{width:auto;height:28px;bottom:auto;right:0;flex-direction:row;gap:8px;font-size:20px}
+.ax{font:700 12px Menlo,monospace;text-align:center;margin-top:12px}
+.tm{font:800 26px "Avenir Next Condensed","Arial Narrow",sans-serif;border:4px solid var(--ink);padding:2px 12px;background:var(--rec)}.tm.low{background:var(--red);color:#fff}.tm.pause{background:var(--yel)}
+.msg{border:4px solid var(--ink);background:var(--rec);padding:16px;margin-top:16px;font-size:17px;line-height:1.35;box-shadow:6px 6px 0 var(--ink)}
+.msg b{display:block;font:800 26px "Avenir Next Condensed","Arial Narrow",sans-serif;margin-bottom:4px}
+.msg.ok{background:var(--blue);color:#fff}.msg.no{background:var(--red);color:#fff}
+.rec{background:var(--rec);border-left:4px solid var(--ink);border-right:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:14px 14px 18px;margin-top:22px;font:600 14px/1.7 Menlo,monospace}
+.rec .t{text-align:center;font-weight:700;border-bottom:3px dashed var(--ink);padding-bottom:8px;margin-bottom:8px}
+.rec .r{display:flex;justify-content:space-between;gap:8px}.rec .x{text-decoration:line-through}
+.rec .sum{border-top:3px dashed var(--ink);margin-top:8px;padding-top:8px;font-size:18px;font-weight:700}
+.err{color:var(--red);font-weight:700;margin-top:10px}
+/* Renk temaları: perdedeki T tuşu seçer; telefon oturumun temasını izler */
+:root[data-tema="sunum"]{--ink:#18364B;--paper:#F4F7F8;--red:#B8322A;--yel:#F2C14E;--blue:#087E83;--kraft:#8A9BA8;--rec:#FFFFFF}
+:root[data-tema="kontrast"]{--ink:#000000;--paper:#FFFFFF;--red:#A3140C;--yel:#FFD54A;--blue:#004A99;--kraft:#666666;--rec:#FFFFFF}
+:root[data-tema="kurumsal"]{--ink:#0B3D91;--paper:#EEF3FA;--red:#B8322A;--yel:#FFD166;--blue:#1F62B5;--kraft:#8FA3BF;--rec:#FFFFFF}
+:root[data-tema="zumrut"]{--ink:#0F4C3A;--paper:#F1F7F4;--red:#B8322A;--yel:#F2C14E;--blue:#0B7C72;--kraft:#8AA79B;--rec:#FFFFFF}
+#odak{display:none;position:fixed;inset:0;z-index:9;background:var(--red);color:#fff;padding:24px;flex-direction:column;justify-content:center;text-align:center;font-size:19px;line-height:1.4}#odak b{font:800 32px/1.1 "Avenir Next Condensed","Arial Narrow",sans-serif;margin-bottom:12px}
+</style></head><body><div id="app"></div><div id="odak" role="alert"></div>
+<script src="config.js"></script><script src="net.js"></script>
+<script>
+'use strict';
+const app = document.getElementById('app');
+const temaKur = ad => { if (ad) { document.documentElement.setAttribute('data-tema', ad); try { localStorage.setItem('jq-tel-tema', ad); } catch (e) { /* önemsiz */ } } };
+temaKur((() => { try { return localStorage.getItem('jq-tel-tema'); } catch (e) { return null; } })() || 'sunum');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LET = ['A', 'B', 'C', 'D'];
+const P = { loaded: false, defer: {}, pin: null, st: null, me: {}, sel: {}, pending: {}, failed: {}, leftLocal: {}, auto: {}, draft: '', unsub: [], tick: null, err: '' };
+const SK = () => 'jq-me:' + NET.uid, HK = () => 'jq-hid:' + NET.uid;
+const scored = st => st.type === 'mc' || st.type === 'tf';
+const saved = qk => (P.me.ans || {})[qk] || (P.me.txt || {})[qk] || null;
+const isLeft = qk => !!(P.me.left || {})[qk] || !!P.leftLocal[qk];
+
+/* ---------- sayfadan ayrılma (kopya önlemi) ----------
+   Puanlı soru açıkken öğrenci yanıtını göndermeden sayfadan TOL ms'den uzun ayrılırsa
+   o soru kilitlenir ve yanlış sayılır. Ayrılma anı saklanır: sayfa yenilense de hesaplanır. */
+const TOL = 3000;
+const readHid = () => { try { return JSON.parse(localStorage.getItem(HK()) || 'null'); } catch (e) { return null; } };
+/* Tek başına pencere boyutu ceza gerekçesi değildir. Gönderilmekte
+   olan yanıta müdahale edilmez, kesin sonuç sunucudan beklenir. */
+const TOLB = 5000, TOLB_ONCE = 8000;
+const tol = (h, acilis) => !h.b ? TOL : h.at < (acilis || 0) ? TOLB_ONCE : TOLB;
+const lostFocus = () => typeof document.hasFocus === 'function' && !document.hasFocus();
+let blurred = false;
+function bolunmus() {
+  const e = document.documentElement;
+  return /Android/i.test(navigator.userAgent) && screen.height > 0 &&
+    (e.clientHeight / screen.height < .6 || e.clientWidth / screen.width < .7);
+}
+function recordAway() {
+  if (!P.pin) return;
+  const h = readHid(), st = P.st;
+  if (!h || h.pin !== P.pin) {
+    const qk = st && st.phase === 'question' && scored(st) ? st.qk : '';
+    localStorage.setItem(HK(), JSON.stringify({pin:P.pin, at:NET.now(), b:document.hidden ? 0 : 1, qk}));
+  } else if (document.hidden && h.b) {
+    h.b = 0; localStorage.setItem(HK(), JSON.stringify(h));
+  }
+}
+function away() {
+  if (document.hidden || blurred || lostFocus()) {
+    blurred = true; recordAway(); return true;
+  }
+  return false;
+}
+function blocked() { return away() || bolunmus(); }
+function odak() {
+  const el = document.getElementById('odak'), st = P.st;
+  const a = !!(P.pin && P.loaded && st && st.phase === 'question' && !isLeft(st.qk) && (!saved(st.qk) || P.pending[st.qk] != null));
+  const f = a && away(), b = a && bolunmus(), lock = f || b;
+  app.inert = lock;
+  el.style.display = lock ? 'flex' : 'none';
+  if (!lock) { el.textContent = ''; return; }
+  const h = readHid();
+  const line = st.paused ? 'Süre durduruldu.' : st.kap || NET.now() >= st.end ? 'Yanıt süresi doldu.' : 'Süre işliyor.';
+  const reminder = f && scored(st) && !st.kap && !st.paused && NET.now() < st.end && h
+    ? ' İzin verilen ayrılma süresi ' + tol(h, st.open)/1000 + ' saniyedir.' : '';
+  el.innerHTML = (b ? '<b>Bölünmüş ekran algılandı</b>Sınavı tam ekrana getirin. ' :
+    '<b>Sınava geri dönün</b>Bu pencereyi etkinleştirin. ') + line + reminder;
+}
+/* Etkin olmayan sayfaya dokunmak tek başına dönüş sayılmaz. */
+function donus() {
+  if (document.hidden || lostFocus()) { away(); odak(); return; }
+  const was = blurred || !!(P.pin && readHid());
+  blurred = false;
+  if (!P.pin) return;
+  if (was) { checkLeft(); render(); } else odak();
+  kendiliginden();
+}
+addEventListener('blur', () => { blurred = true; recordAway(); odak(); });
+addEventListener('focus', donus);
+addEventListener('resize', () => { odak(); kendiliginden(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { blurred = true; recordAway(); odak(); }
+  else { donus(); wake(); }
+});
+function guard(e) {
+  if (!P.pin || P.st?.phase !== 'question' || (!app.inert && !blocked())) return;
+  if (e.cancelable) e.preventDefault();
+  e.stopImmediatePropagation();
+  if (e.target?.id === 'txt') e.target.value = P.draft;
+  if ((e.type === 'pointerdown' || e.type === 'keydown') && !document.hidden && !lostFocus()) donus();
+  else odak();
+}
+for (const event of ['pointerdown','click','keydown','keyup','beforeinput','input','paste','drop','submit']) {
+  document.addEventListener(event, guard, true);
+}
+function mayAnswer(qk, auto = false) {
+  const st = P.st;
+  if (!P.loaded || !P.pin || !st || st.phase !== 'question' || qk !== st.qk ||
+      st.paused || NET.now() >= st.end || !!st.kap !== auto || (auto && !scored(st)) ||
+      P.me.res?.wait || isLeft(qk) || saved(qk) || P.pending[qk] != null) return false;
+  if (blocked()) { odak(); return false; }
+  checkLeft();
+  return !isLeft(qk);
+}
+function mark(qk, ms) { P.leftLocal[qk] = 1; if (navigator.vibrate) navigator.vibrate([80, 60, 80]); NET.markLeft(P.pin, qk, Math.round(ms / 1000)).catch(e => console.error(e)); }
+function checkLeft() {
+  if (!P.pin || away() || !P.st || !P.loaded) return;      /* kendi kayıtlarım gelmeden karar verilmez */
+  const h = readHid(); if (!h) return;
+  localStorage.removeItem(HK()); if (h.pin !== P.pin) return;
+  const st = P.st, now = NET.now();
+  /* Ayrılma başka bir soru açıkken başladı ve o soru kapandı: kayıt o soruya yazılır. Süre, yanıt süresinin
+     bittiği anda (soru daha erken kapatıldıysa kapanışta) kesilir. Arada tamamen kaçırılan sorular "boş" kalır. */
+  if (h.qk && (h.qk !== st.qk || st.phase !== 'question')) {
+    const hq = (st.hist || {})[h.qk];
+    if (hq) evaluateAway(h.qk, h, hq.o, hq.e, hq.pz);
+  }
+  if (st.phase !== 'question' || !scored(st)) return;
+  evaluateAway(st.qk, h, st.open, leftEnd(st, now), Object.values(st.pz || {}).concat(st.paused ? [{f:st.pAt,t:now}] : []));
+}
+function evaluateAway(qk,h,start,end,pauses) {
+  if (isLeft(qk)) return;
+  const ms = awayIn(Math.max(h.at,start || 0), end, pauses);
+  if (ms <= tol(h,start)) return;
+  /* Bekleyen gönderime ait yerel Firebase yansısı sunucu onayı değildir.
+     Dönüşte ölçülen süre saklanır, ağda geçen ilave süre sayılmaz. */
+  if (P.pending[qk] != null) P.defer[qk] = ms;
+  else if (!saved(qk)) mark(qk,ms);
+}
+/* yanıt süresi dolduktan sonraki bekleme ayrılma sayılmaz */
+function leftEnd(st, now) { return st.kap ? Math.min(now, st.kap) : st.paused ? now : Math.min(now, st.end || now); }
+/* [start, end] aralığında, durdurmalar düşüldükten sonra kalan süre */
+function awayIn(start, end, pz) { let a = Math.max(0, end - start); Object.values(pz || {}).forEach(p => { a -= Math.max(0, Math.min(p.t, end) - Math.max(p.f, start)); }); return a; }
+/* soru sırasında ekranın kendiliğinden kararmasını önler (kararma da ayrılma sayılır) */
+let WL = null;
+async function wake() { try { if (P.pin && !document.hidden && navigator.wakeLock && !WL) { WL = await navigator.wakeLock.request('screen'); WL.addEventListener('release', () => { WL = null; }); } } catch (e) { /* desteklenmiyor */ } }
+
+/* ---------- katılım ---------- */
+function vJoin() {
+  app.inert = false;
+  document.getElementById('odak').style.display='none';
+  const pin = new URLSearchParams(location.search).get('pin') || '';
+  app.innerHTML = `<header><span>PELOTON QUİZİ</span><span>KATILIM</span></header><h1>Kısa sınava katılın</h1>
+  <label>KATILIM KODU<input id="pin" inputmode="numeric" maxlength="4" value="${esc(pin)}"></label>
+  <label>ADINIZ (yalnızca ilk adınız)<input id="name" maxlength="20" autocomplete="given-name"></label>
+  <label>ÖĞRENCİ NUMARANIZ<input id="no" inputmode="numeric" maxlength="12"></label>
+  <div class="err">${esc(P.err)}</div><button class="btn" id="go">Katıl</button>
+  <div class="msg" id="kural" style="font-size:15px"><b>Sayfadan ayrılmayın</b>Puanlı bir soru açıkken yanıtınızı göndermeden bu sayfadan <u>3 saniyeden uzun</u> ayrılırsanız (başka uygulama, başka sekme, ekranı kilitleme) o soru kilitlenir ve <u>yanlış sayılır</u>. Başka bir pencere etkinse <u>5 saniye</u> içinde geri dönün. Odak kaybı sorudan önce başlamışsa bu süre soru açıldıktan sonra <u>8 saniyedir</u>. Bölünmüş ya da yüzen pencere algılandığında yanıt veremezsiniz. Tam ekrana dönün. Kayıtlı yanıtlar korunur.</div>
+  <div class="k" style="margin-top:10px">Numaranızı yalnızca öğretim elemanı görür.</div>`;
+  document.getElementById('go').onclick = async () => {
+    const pin = document.getElementById('pin').value.trim(), name = document.getElementById('name').value.trim().replace(/\s+/g, ' '), no = document.getElementById('no').value.trim();
+    if (!/^\d{4}$/.test(pin)) P.err = 'Katılım kodu dört rakamdır.';
+    else if (name.length < 2) P.err = 'Adınızı yazın.';
+    else if (!/^\d{5,12}$/.test(no)) P.err = 'Öğrenci numaranızı yalnızca rakamla yazın.';
+    else {
+      /* basıldığı anda geri bildirim: ilk bağlantı birkaç saniye sürebilir */
+      const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'Bağlanıyor…';
+      const lim = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('zaman aşımı')), ms))]);
+      let found;
+      try { found = await lim(NET.gameExists(pin), 12000); } catch (e) { console.error(e); P.err = 'Bağlantı kurulamadı. İnternetinizi denetleyip yeniden deneyin.'; return vJoin(); }
+      if (!found) P.err = 'Bu kodla açık bir quiz yok.';
+      else { try { await lim(NET.join(pin, name, no), 12000); } catch (e) { console.error(e); P.err = /zaman/.test(e.message) ? 'Bağlantı kurulamadı. İnternetinizi denetleyip yeniden deneyin.' : 'Katılım kabul edilmedi: oturum kapanmış ya da bu tarayıcı zaten kayıtlı. Sayfayı yenileyin.'; return vJoin(); } P.err = ''; localStorage.setItem(SK(), pin); return attach(pin); }
+    }
+    vJoin();
+  };
+}
+function attach(pin) {
+  P.unsub.forEach(f => f && f());
+  /* önceki oturumun seçimleri yeni oturuma taşınmaz */
+  Object.assign(P, { pin, st: null, me: {}, sel: {}, pending: {}, failed: {}, leftLocal: {}, auto: {}, draft: '', defer: {}, loaded: false, unsub: [] });
+  if (document.hidden || blurred || lostFocus()) recordAway();
+  P.unsub.push(NET.onState(pin, st => { if (st) st.o = Object.values(st.o || {}); P.st = st; if (st) temaKur(st.tema); checkLeft(); render(); kendiliginden(); }));
+  P.unsub.push(NET.onMine(pin, me => {
+    /* bu kodla kaydı olmayan telefon (eski oturum) katılım ekranına döner */
+    if (!me.me) { localStorage.removeItem(SK()); localStorage.removeItem(HK()); P.unsub.forEach(f => f && f()); P.unsub = []; Object.assign(P, { pin: null, st: null, me: {}, sel: {}, pending: {}, failed: {}, leftLocal: {}, draft: '', defer: {}, loaded: false }); return vJoin(); }
+    P.me = me; P.loaded = true; checkLeft(); render(); kendiliginden(); }));
+  wake();
+}
+
+/* ---------- yanıt gönderme: seç, gönder; sunucudaki ilk kayıt kesindir ---------- */
+async function send(qk, kind, val, auto = false) {
+  if (!mayAnswer(qk, auto)) return;
+  if (auto) P.auto[qk] = 1;
+  const pending = P.pending;
+  P.pending[qk] = kind === 'txt' ? val.v : val.a; delete P.failed[qk]; render();
+  try {
+    const rec = await NET.submit(P.pin, kind, qk, val);     /* sunucuda kayıtlı olan yanıt döner */
+    if (P.pending !== pending) return;
+    if (rec) { P.me = { ...P.me, [kind]: { ...(P.me[kind] || {}), [qk]: rec } }; }
+    else P.failed[qk] = 1;                                  /* sunucu kabul etmedi: yanıt kaydedilmedi */
+  } catch (e) { if (P.pending !== pending) return; console.error(e); P.failed[qk] = 1; }
+  delete P.pending[qk];
+  /* gönderim sırasında sayfadan ayrılmış ve yanıt kaydedilmemişse ayrılma şimdi değerlendirilir */
+  const ms = P.defer[qk]; delete P.defer[qk];
+  if (ms && !saved(qk) && !isLeft(qk)) mark(qk,ms);
+  render(); kendiliginden();
+}
+
+/* Otomatik kayıt yalnızca perdenin toplama aralığında ve etkin tam
+   pencerede yapılır. Dönüşte soru bitmişse yeni gönderim başlamaz. */
+function kendiliginden() {
+  const st = P.st;
+  if (!st || !st.kap || P.auto[st.qk] || P.sel[st.qk] == null) return;
+  send(st.qk, 'ans', { a: P.sel[st.qk] }, true);
+}
+
+/* ---------- ekranlar ---------- */
+function receipt() {
+  const r = P.me.res; if (!r || !r.rows) return '';
+  const D = { D: 'doğru', Y: 'yanlış', B: 'boş', A: 'ayrıldı' }, keys = Object.keys(r.rows);
+  const order = k => (k[0] === 'm' ? 100 : 0) + parseInt(k.slice(1), 10); keys.sort((a, b) => order(a) - order(b));
+  const lab = k => k[0] === 'm' ? 'M' + k.slice(1) : 'S' + k.slice(1);
+  return `<div class="rec" id="rec"><div class="t">PELOTON QUİZİ<br>${r.final ? 'KESİN SONUÇ' : 'GEÇİCİ SONUÇ'}</div>
+  ${keys.map(k => { const x = r.rows[k], ch = i => x.tf ? ['Doğru', 'Yanlış'][i] : LET[i], a = x.a >= 0 ? ch(x.a) : '—', d = x.x ? 'iptal edildi' : D[x.d], p = x.x ? '' : String(x.p);
+    return `<div class="r ${x.x ? 'x' : ''}" data-k="${k}" data-a="${x.a >= 0 ? ch(x.a) : ''}" data-d="${d}" data-p="${p}"><span>${lab(k)} · ${a} · ${d}</span><span>${x.x ? '—' : x.p + ' / ' + x.m}</span></div>${x.d !== 'D' ? `<small>doğrusu: ${ch(x.c)}</small>` : ''}`; }).join('')}
+  <div class="r sum"><span>TOPLAM</span><span id="tot">${r.won} / ${r.max}</span></div>
+  ${r.v1 >= 0 || r.v2 >= 0 ? `<div class="r"><span>Oylarınız</span><span>${r.v1 >= 0 ? LET[r.v1] : '—'} → ${r.v2 >= 0 ? LET[r.v2] : '—'}</span></div>` : ''}
+  ${r.txt ? `<div style="margin-top:6px">Kurula önerim: ${esc(r.txt)}</div>` : ''}</div>`;
+}
+const optBtn = (st, i, cls, dis) => `<button class="opt ${st.stamp ? 'stp ' : ''}${cls}" data-o="${i}" ${dis ? 'disabled' : ''}><span class="l">${st.type === 'tf' ? (i ? 'Y' : 'D') : LET[i]}<i>${'•'.repeat(i + 1)}</i></span>${esc(st.o[i])}</button>`;
+function options(st, pick, lock, okIdx) {
+  const cls = i => (i === okIdx ? 'ok ' : '') + (i === pick ? 'sel ' : '') + (lock ? 'lock' : '');
+  if (st.type !== 'poll') return st.o.map((o, i) => optBtn(st, i, cls(i), lock)).join('');
+  return `<div class="ax">OY SEÇENEKLERİ</div><div class="mx">${st.o.map((o, i) => optBtn(st, i, cls(i), lock)).join('')}</div>`;
+}
+const other = () => `<button class="btn" id="other" style="background:var(--rec);color:var(--ink);box-shadow:none;font-size:17px" onclick="leaveSession()">Başka oturuma katıl</button>`;
+function leaveSession() { localStorage.removeItem(SK()); P.unsub.forEach(f => f && f()); P.unsub = []; P.pin = null; P.st = null; P.me = {}; P.loaded = false; history.replaceState(null, '', location.pathname); vJoin(); }
+function render() {
+  clearInterval(P.tick); odak();
+  const st = P.st; if (!P.pin) return;
+  if (!P.me.me) return;
+  /* aynı numara başka bir cihazda kayıtlıysa bu cihaz onaya kadar hiçbir sonuç görmez */
+  if (P.me.res && P.me.res.wait) return void (app.innerHTML = `<header><span>${esc(P.me.me.name)}</span><span>ONAY BEKLİYOR</span></header><h1>Bu numara başka bir cihazda kayıtlı</h1><div class="msg" id="wait">Öğretim elemanı onaylarsa bu cihaz o kayda bağlanır. O zamana kadar bu cihazdaki yanıtlar sayılmaz. Numaranızı yanlış yazdıysanız öğretim elemanına söyleyin; kaydınız silinince yeniden katılabilirsiniz.</div>`);
+  const top = (r) => `<header><span>${esc((P.me.me || {}).name || '')}</span><span>${r || ''}</span></header>`;
+  if (!st || st.phase === 'lobby' || st.phase === 'pyr') return void (app.innerHTML = top('PIN ' + P.pin) + `<h1>Bağlandınız</h1><div class="msg">Perdeye bakın. Bölüm başlayınca soru burada da görünecek.</div>` + receipt() + other());
+  if (st.phase === 'end') return void (app.innerHTML = top('SONUÇ') + `<h1>Sonuç fişiniz</h1>` + (receipt() || '<div class="msg">Kayıtlı yanıtınız yok.</div>') + other());
+  const no = `${st.i + 1} / ${st.total}`;
+  if (st.phase === 'intro') return void (app.innerHTML = top(no) + `<h1>Hazır olun</h1><div class="msg">Soru birazdan açılacak.${st.type !== 'poll' && st.type !== 'text' ? ' Soru açıkken sayfadan 3 saniyeden uzun ayrılırsanız soru yanlış sayılır.' : ''}</div>` + receipt());
+  const qk = st.qk, rec = saved(qk), pend = P.pending[qk], left = isLeft(qk);
+  const head = top(`<span class="tm" id="tm"></span>`) + `<div class="k">${esc(st.lab || 'Soru ' + no)}${st.pts ? ' · ' + st.pts + ' puan' : ' · puansız'}</div><div class="q">${esc(st.q)}</div>`;
+  if (st.phase === 'result') {
+    const row = ((P.me.res || {}).rows || {})[qk];
+    let m = '';
+    if (!scored(st)) m = `<div class="msg"><b>${rec ? 'Kaydedildi' : 'Yanıt yok'}</b>${rec ? 'Sonuç perdede.' : ''}</div>`;
+    else if (!row) m = `<div class="msg">Sonuç geliyor…</div>`;
+    else if (row.x) m = `<div class="msg"><b>Soru iptal edildi</b>Bu soru puanlamaya katılmıyor.</div>`;
+    else if (row.d === 'D') m = `<div class="msg ok"><b>Doğru</b>+${row.p} puan</div>`;
+    else if (row.d === 'A') m = `<div class="msg no"><b>Sayfadan ayrıldınız</b>Bu soru yanlış sayıldı.</div>`;
+    else if (row.d === 'Y') m = `<div class="msg no"><b>Yanlış</b>Doğrusu mavi etikette.</div>`;
+    else if (P.failed[qk]) m = `<div class="msg no" id="notsaved"><b>Yanıtınız kaydedilmedi</b>Yanıtınız sunucuya ulaşmadan soru kapandı. Bu soru boş sayıldı.</div>`;
+    else m = `<div class="msg"><b>Boş</b>Bu soruya kayıtlı yanıtınız yok.</div>`;
+    const body = st.type === 'text' ? '' : options(st, rec ? rec.a : -1, true, st.rev ? st.rev.c : -1);
+    return void (app.innerHTML = top(no) + `<div class="k">${esc(st.lab || 'Soru ' + no)}</div><div class="q">${esc(st.q)}</div>` + m + body + (st.rev && st.rev.n ? `<div class="msg" style="font-size:15px">${esc(st.rev.n)}</div>` : '') + receipt());
+  }
+  /* soru açık ya da kapanıyor */
+  let body, foot; const over = st.phase === 'closing' || !!st.kap || (!st.paused && NET.now() >= st.end);
+  if (left && scored(st)) { body = ''; foot = `<div class="msg no"><b>Sayfadan ayrıldınız</b>Soru açıkken sayfadan ayrıldığınız için bu soru yanlış sayıldı.</div>`; }
+  else if (pend != null) { body = st.type === 'text' ? `<div class="msg">${esc(pend)}</div>` : options(st, pend, true, -1); foot = over && st.phase !== 'closing' ? `<div class="msg" id="sending"><b>Süre doldu</b>Seçiminiz kaydediliyor. Sayfadan ayrılmayın.</div>` : over ? `<div class="msg no" id="late"><b>Süre doldu</b>Yanıtınız henüz sunucuya ulaşmadı. Bağlantı dönmeden soru kapandıysa yanıtınız kaydedilmeyecek.</div>` : `<div class="msg" id="sending"><b>Gönderiliyor…</b>Henüz kaydedilmedi. Sayfadan ayrılmayın.</div>`; }
+  else if (rec) { body = st.type === 'text' ? `<div class="msg">${esc(rec.v)}</div>` : options(st, rec.a, true, -1); foot = `<div class="msg" id="saved"><b>Yanıt kaydedildi.</b>Bu yanıt kesindir.</div>`; }
+  else if (over) { body = st.type === 'text' ? '' : options(st, P.sel[qk] == null ? -1 : P.sel[qk], true, -1); foot = P.sel[qk] != null && st.phase !== 'closing' && !P.failed[qk] ? `<div class="msg"><b>Süre doldu</b>Seçiminiz kaydediliyor…</div>` : P.failed[qk] ? `<div class="msg no" id="notsaved"><b>Yanıtınız kaydedilmedi</b>Yanıtınız sunucuya ulaşmadan soru kapandı.</div>` : `<div class="msg"><b>Süre doldu</b>Kayıtlı yanıtınız yok.</div>`; }
+  else if (st.paused) { body = st.type === 'text' ? '' : options(st, P.sel[qk] == null ? -1 : P.sel[qk], true, -1); foot = `<div class="msg"><b>Durduruldu</b>Bekleyin; öğretim elemanı devam ettirecek.</div>`; }
+  else if (st.type === 'text') {
+    body = `<textarea id="txt" maxlength="280" placeholder="Kurula önerim: …">${esc(P.draft)}</textarea><div class="k" id="cc" style="text-align:right">${P.draft.length} / 280</div>`;
+    foot = `<button class="btn" id="send" ${P.draft.trim() ? '' : 'disabled'}>Cümleyi gönder</button>`;
+  } else {
+    const s = P.sel[qk]; body = options(st, s == null ? -1 : s, false, -1);
+    foot = `<button class="btn" id="send" ${s == null ? 'disabled' : ''}>Yanıtı gönder</button><div class="k" style="margin-top:10px">${P.failed[qk] ? 'YANITINIZ KAYDEDİLMEDİ. Yeniden gönderin.' : 'Seçiminizi göndermeden önce değiştirebilirsiniz. Göndermezseniz süre dolunca seçili şık kaydedilir.'}</div>`;
+  }
+  app.innerHTML = head + body + foot;
+  const tm = document.getElementById('tm'), draw = () => {
+    const l = st.kap ? 0 : st.paused ? st.rem : Math.max(0, st.end - NET.now());
+    tm.textContent = st.paused ? 'DURDU' : Math.ceil(l / 1000); tm.className = 'tm' + (st.paused ? ' pause' : l <= 5000 ? ' low' : '');
+    if (!st.paused && l <= 0 && !over && !rec) render();   /* süre doldu: ekran bir kez yenilenir */
+  };
+  draw(); P.tick = setInterval(draw, 250);
+  app.querySelectorAll('.opt:not([disabled])').forEach(b => b.onclick = () => { if (!mayAnswer(qk)) return; P.sel[qk] = +b.dataset.o; render(); });
+  const t = document.getElementById('txt');
+  if (t) t.oninput = () => { if (!mayAnswer(qk)) { t.value = P.draft; return; } P.draft = t.value; document.getElementById('cc').textContent = t.value.length + ' / 280'; document.getElementById('send').disabled = !t.value.trim(); };
+  const sb = document.getElementById('send');
+  if (sb) sb.onclick = () => st.type === 'text' ? send(qk, 'txt', { v: P.draft.trim().slice(0, 280) }) : (P.sel[qk] != null && send(qk, 'ans', { a: P.sel[qk] }));
+}
+/* ---------- başlangıç: kayıtlı oturuma dönülür ---------- */
+(async () => {
+  try {
+    await NET.init();
+    /* karekodla gelen yeni katılım kodu, telefonda kayıtlı eski oturumdan önce gelir */
+    const pin = localStorage.getItem(SK()), url = new URLSearchParams(location.search).get('pin');
+    if (pin && (!url || url === pin) && await NET.gameExists(pin)) return attach(pin);
+    vJoin();
+  } catch (e) { app.innerHTML = '<div class="msg no"><b>Bağlanılamadı</b>Sayfayı yenileyin.</div>'; console.error(e); }
+})();
+</script></body></html>
