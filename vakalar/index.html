@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#18364B">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Vaka analizi · Minto karar raporu</title>
+<style>
+:root{--navy:#18364B;--teal:#087E83;--light:#DCE9EC;--bg:#F4F7F8;--ink:#14232F;--gray:#5B6B78;--line:#C9D5DB;--red:#B8322A;--orange:#C9661A;--purple:#6B5B95;--ok:#1E7F4F;
+--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+header .t{font-weight:800;font-size:17px;letter-spacing:.01em}
+header .s{font-size:12.5px;color:#B9D3DA;margin-top:1px}
+.steps{display:flex;gap:6px;margin-top:10px}
+.steps button{flex:1;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#B9D3DA;font:600 12px var(--font);padding:7px 2px;cursor:pointer}
+.steps button.on{background:#fff;color:var(--navy)}
+.steps button.done{background:rgba(8,126,131,.75);color:#fff}
+main{max-width:720px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:23px;color:var(--navy);line-height:1.2;margin:6px 0 4px}
+.lead{color:var(--gray);font-size:15px;margin-bottom:14px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(24,54,75,.07)}
+.card.light{background:var(--light);box-shadow:none}
+.card.navy{background:var(--navy);color:#fff}
+.k{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+.card.navy .k{color:#9FD6D8}
+label{display:block;font-weight:700;color:var(--navy);font-size:15px;margin:12px 0 5px}
+label small{font-weight:400;color:var(--gray)}
+input,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font:16px/1.45 var(--font);color:var(--ink);background:#fff;outline:none;resize:none;overflow:hidden}
+input:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,126,131,.15)}
+textarea{min-height:76px}
+.hint{font-size:13.5px;color:var(--gray);margin-top:5px}
+.apex textarea{border-color:var(--navy);border-width:2px;font-weight:600}
+ul.rules{padding-left:18px;font-size:15px}ul.rules li{margin:4px 0}
+.tabs{display:flex;gap:6px;margin:6px 0 2px}
+.tabs button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;font:700 14px var(--font);color:var(--gray);cursor:pointer}
+.tabs button.on{border-color:var(--teal);background:var(--teal);color:#fff}
+.tabs button .c{display:block;font-size:11px;font-weight:500;opacity:.85}
+.sent{border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;background:#fff}
+.sent textarea{border:0;padding:4px 2px;min-height:52px;box-shadow:none!important}
+.sent .bar{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tag{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;font:700 13px var(--font);color:var(--gray);cursor:pointer}
+.tag.on.kanit{background:var(--teal);border-color:var(--teal);color:#fff}
+.tag.on.cikarim{background:var(--navy);border-color:var(--navy);color:#fff}
+.tag.on.varsayim{background:var(--orange);border-color:var(--orange);color:#fff}
+.sent.untagged{border-color:#E3B23C;background:#FFFBEF}
+.del{margin-left:auto;border:0;background:none;color:var(--gray);font-size:13px;padding:6px;cursor:pointer}
+.add{width:100%;border:1.5px dashed var(--teal);background:transparent;color:var(--teal);border-radius:14px;padding:11px;font:700 15px var(--font);cursor:pointer}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--gray)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(244,247,248,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center}
+nav .wc{font-size:13px;color:var(--gray);min-width:94px;line-height:1.2}
+nav .wc b{font-size:17px;color:var(--navy);display:block}
+.btn{border:0;border-radius:14px;padding:13px 18px;font:800 16px var(--font);cursor:pointer}
+.btn.pri{background:var(--teal);color:#fff;flex:1}
+.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.big{width:100%;padding:16px;font-size:17px;margin:6px 0}
+.btn.wa{background:#1F8F55;color:#fff}
+.btn:disabled{opacity:.45}
+.meter{height:10px;border-radius:6px;background:var(--light);position:relative;overflow:hidden;margin:8px 0 4px}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--teal);border-radius:6px;transition:width .3s}
+.meter .z{position:absolute;top:0;bottom:0;border-left:2px solid var(--navy);opacity:.35}
+.chk{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #EDF2F4;font-size:15px}
+.chk:last-child{border-bottom:0}
+.chk .i{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#fff;margin-top:1px}
+.chk.ok .i{background:var(--ok)}.chk.warn .i{background:#D99A1E}.chk.bad .i{background:var(--red)}
+.chk .d{font-size:13.5px;color:var(--gray);margin-top:2px}
+.chk .d em{font-style:normal;background:#FFF1D6;border-radius:4px;padding:0 4px;color:var(--ink)}
+.pyr svg{width:100%;height:auto;display:block}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.thumbs img{height:180px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.15);background:#fff}
+.note{font-size:13px;color:var(--gray);text-align:center;margin:14px 0 4px}
+.foot{font-size:12px;color:var(--gray);text-align:center;margin:26px 0 8px}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(20,35,47,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+
+:root{--navy:#15394f;--light:#e4f2f0;--teal:#006f68;--bg:#f2f6f7;--orange:#934818}
+.opts,.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:10px 0}
+.opts span{display:flex;gap:7px;align-items:baseline;font-size:14px;line-height:1.32}
+.opts b{color:var(--teal)}.nums label{font-size:13px;margin:1px 0;align-self:end}
+.nums input{margin-top:5px}#calc{margin-top:12px;padding:10px 12px;background:#e4f2f0;border-radius:9px;color:var(--navy);font-size:14px;font-weight:650}
+#vakalink{color:var(--teal);display:inline-block;padding-top:10px;font-weight:700;font-size:15px}
+button:focus-visible{outline:3px solid #bf7e00;outline-offset:1px}
+.card{border:1px solid #dbe6e9;box-shadow:0 3px 8px rgba(20,40,60,.035)}.light{border:0}
+.steps button{font-size:12px;min-height:36px;padding:6px 1px;color:#fff}.steps button.on{color:var(--navy)}
+textarea,input{scroll-margin-top:145px;scroll-margin-bottom:105px}
+.tag.on.kanit{background:#006158}.foot{line-height:1.7}.tabs button{padding:9px 1px}.tabs button .c{margin-top:2px}
+@media(max-width:410px){main{padding:12px}.card{padding:13px}header{padding-inline:10px}.steps{gap:3px}.steps button{font-size:11px}.btn{padding:12px}.tabs button{font-size:13px}.tabs button .c{font-size:10px}.tag{font-size:12px;padding:7px}.del{padding:5px}.nums{gap:6px}.nums input{padding-inline:8px}.wc{min-width:67px!important}nav{gap:6px;padding-inline:10px}.btn{font-size:15px}}
+@media (prefers-reduced-motion:reduce){section.on{animation:none}}
+
+[hidden]{display:none!important}#status{max-width:720px;margin:auto;font-size:14px;padding:11px 16px 0;overflow-wrap:anywhere;font-weight:650;color:#095858}
+#status.bad{color:#9e322a}#message{margin:8px 0;line-height:1.5;font-size:15px;overflow-wrap:anywhere;color:#ddfbf2}
+#send{background:#a0eee3;color:#133847}#send:disabled{background:#416174;color:white;opacity:.92}
+#confirm{margin:12px 0 10px;font-size:15px;display:flex;align-items:flex-start;gap:10px;color:#fff}
+#confirm input{margin:2px 0;width:19px;height:19px;flex:none;accent-color:#087e83}
+#receipt{text-align:left;color:#f7fffd}#receipt h2{color:white;font-size:21px;margin-bottom:12px}
+#receipt p{overflow-wrap:anywhere;font-size:15px}
+#receipt .btn{margin-top:16px}.steps button:disabled{opacity:.6}.btn:disabled{cursor:default}
+#demo{font-weight:700;background:#ffedb5;font-size:14px;padding:8px;text-align:center;color:#583d15}
+#cover{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;text-align:center;background:#122f42;color:white;padding:22px}#cover h2{color:#fff}#cover p{max-width:460px;color:#d5efec;margin:.8em auto;font-size:16px}
+</style>
+</head>
+<body>
+<header>
+<div class="t" id="title">Minto Atölyesi</div>
+  <div class="s">Ekonomi ve Finansta Vaka Analizi</div>
+  <div class="steps" id="steps"></div>
+</header>
+
+<div id="demo" hidden>Yerel prova · Yalnızca kurmaca bilgiler kullanın</div>
+<div id="status" role="status" aria-live="polite">Oturum kontrol ediliyor…</div>
+<main>
+<article class="card" id="lobby" hidden>
+<svg viewBox="0 0 320 100" width="100%" height="104" aria-hidden="true">
+<rect width="320" height="100" rx="13" fill="#eef5f5"/>
+<path d="M160 32V49H59V62M160 49H261V62M160 49V62" stroke="#087E83" stroke-width="2" fill="none"/>
+<rect x="100" y="13" width="120" height="24" rx="6" fill="#18364B"/>
+<g fill="#148482"><rect x="17" y="60" width="84" height="25" rx="5"/><rect x="118" y="60" width="84" height="25" rx="5"/><rect x="219" y="60" width="84" height="25" rx="5"/></g>
+<g fill="white" font-family="Arial" font-size="11" text-anchor="middle"><text x="160" y="29">Ana karar</text><text x="59" y="76">1. gerekçe</text><text x="160" y="76">2. gerekçe</text><text x="261" y="76">3. gerekçe</text></g></svg>
+<h2 id="question"></h2><p style="font-size:16px;margin-top:10px">Kararınızı üç gerekçeyle savunun. Her gerekçeyi vaka metnindeki bir kanıta bağlayın. Varsayımlarınızı ve en güçlü alternatifi ayrıca belirtin.</p>
+<p class="hint" style="margin-top:12px">Raporunuza yalnızca dersinize ait oturum bağlantısıyla başlayabilirsiniz. Quiz ve Minto raporu ayrı çalışmalardır.</p>
+</article>
+<div id="receipt" class="card navy" hidden><h2 id="received"></h2><p id="proof"></p><button class="btn sec" id="localPDF">PDF kopyamı indir</button> <button class="btn sec" id="leave">Bu cihazdan çık</button></div>
+<div id="work" hidden>
+<!-- 1 -->
+<section data-t="Başla">
+
+  <div class="k" id="asof"></div>
+  <h2 id="task"></h2>
+  <p class="lead" id="intro"></p>
+  <div class="card light" id="options"><strong>Önünüzdeki seçenekler</strong>
+  <div class="opts" id="opts"></div><p class="hint" id="optionHint"></p></div>
+  <div class="card">
+    <label for="ad">Ad ve soyad</label>
+    <input id="ad" maxlength="80" data-f="ad" autocomplete="name" placeholder="Adınız ve soyadınız">
+    <label for="no">Öğrenci numarası</label>
+    <input id="no" maxlength="16" data-f="no" inputmode="numeric" placeholder="Öğrenci numaranız">
+  </div>
+  <div class="card light">
+    <div class="k">Kurallar</div>
+    <ul class="rules">
+<li id="cutoff"></li>
+      <li>Bir ana karar, üç gerekçe ve her gerekçe için kaynaklı en az bir kanıt sunun.</li><li>Formu tek pencerede açık tutun. Başka pencereye geçtiğinizde yazma ve teslim durur.</li>
+      <li>Gerekçelerin altındaki cümleleri ve riskleri <b>kanıt</b>, <b>çıkarım</b> veya <b>varsayım</b> olarak etiketleyin.</li>
+    </ul>
+  </div>
+  <div class="card light">
+    <div class="k">Gizlilik</div>
+<p style="font-size:14.5px"><span id="store">Taslak bu tarayıcıya kaydedilir.</span> Teslim ettiğinizde adınız, numaranız, raporunuz ve teslim zamanı dersin değerlendirilmesi için Firebase’e kaydedilir. Öğretim elemanı raporunuzu kendi panelinde görür. Ortak cihaz kullanıyorsanız işiniz bitince çıkış yapın.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section data-t="Giriş">
+  <h2>Giriş ve ana karar</h2>
+  <p class="lead">Dört kısa cümleyle yazın. <b>Durum → Karmaşıklık → Soru → Cevap</b>.</p>
+  <div class="card">
+    <label for="durum">Durum <small>· herkesin kabul ettiği arka plan</small></label>
+    <textarea id="durum" data-f="durum" placeholder="Kurulun kararına temel olan durumu özetleyin."></textarea>
+    <label for="komp">Karmaşıklık <small>· durumu değiştiren gelişme</small></label>
+    <textarea id="komp" data-f="komp" placeholder="Ne değişti, neden şimdi karar gerekiyor?"></textarea>
+    <label for="soru">Soru</label>
+    <textarea id="soru" data-f="soru" placeholder="Kurulun yanıtlaması gereken temel soru nedir?"></textarea>
+  </div>
+  <div class="card apex">
+    <div class="k">Piramidin tepesi · Cevap</div>
+    <label for="karar" style="margin-top:0">Ana karar</label>
+    <textarea id="karar" data-f="karar" placeholder=""></textarea>
+    <div class="hint">Okuyucu yalnızca bu cümleyi okusa bile ne önerdiğinizi anlamalı.</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section data-t="Gerekçe">
+  <h2>Üç gerekçe</h2>
+  <p class="lead">Her başlığa ayrı bir iddia yazın. Altında en az bir kanıtın tablo, şekil veya bölüm numarasını belirtin. Kanıttan çıkardığınız sonucu ayrı bir cümleye yazın.</p>
+  <div class="legend"><span><b style="background:var(--teal)"></b>Kanıt: dosyadaki olgu ya da rakam</span><span><b style="background:var(--navy)"></b>Çıkarım: kanıttan vardığınız sonuç</span><span><b style="background:var(--orange)"></b>Varsayım: doğru kabul ettiğiniz, ancak henüz kanıtlanmamış bir önerme</span></div>
+  <div class="tabs" id="gtabs"></div>
+  <div id="gpanel"></div>
+</section>
+
+<!-- 4 -->
+<section data-t="Plan">
+  <h2>Karşılaştırma, plan ve risk</h2>
+  <div class="card">
+    <label for="alt">En güçlü alternatif</label>
+    <textarea id="alt" data-f="alt" placeholder=""></textarea>
+  </div>
+<div class="card" id="cashBlock"><div class="k" id="period"></div><h3>Nakit planı</h3><p class="hint" id="unit"></p>
+    <div class="nums">
+      <label>Başlangıç nakdi<input data-f="bas" id="bas" inputmode="decimal"></label>
+      <label>Faaliyet akışı<input data-f="faal" id="faal" placeholder="± tutar"></label>
+      <label>Yatırım akışı<input data-f="yat" id="yat" placeholder="± tutar"></label>
+      <label>Finansman ve diğer<input data-f="finans" id="finans" placeholder="± tutar"></label>
+      <label>Kalan kredi limiti<input data-f="hat" id="hat" inputmode="decimal" placeholder="Kullanılmayan"></label>
+<label><span id="rev"></span><input data-f="gelir" id="gelir" inputmode="decimal"></label>
+    </div>
+    <div id="calc" aria-live="polite"></div>
+<p class="hint" id="cashHint"></p>
+  </div>
+  <div class="card">
+<label for="plan" id="planLabel"></label><textarea id="plan" data-f="plan"></textarea>
+    <label for="uyg">Uygulama ve izleme</label>
+    <textarea id="uyg" data-f="uyg" placeholder="İlk adımı, göstergeyi, sayısal eşiği ve tarihi yazın."></textarea>
+  </div>
+  <div class="card" style="padding-bottom:12px">
+    <div class="k">Riskler · etiketli cümleler</div>
+    <div id="rpanel"></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section data-t="Teslim">
+  <h2>Kontrol ve teslim</h2>
+  <div class="card pyr"><div class="k">Piramidiniz</div><div id="pyr"></div></div>
+  <div class="card">
+    <div class="k">Kelime sayısı</div>
+    <div style="display:flex;justify-content:space-between;font-size:14px"><span id="wc2"></span><span style="color:var(--gray)">hedef 400–600</span></div>
+    <div class="meter"><i id="wbar"></i><span class="z" style="left:57.14%"></span><span class="z" style="left:85.71%"></span></div>
+  </div>
+  <div class="card"><div class="k">Otomatik kontroller</div><div id="checks"></div>
+    <div class="hint" style="margin-top:8px">Sayı denetimi yalnızca metinde aynı değerlerin yer alıp almadığına bakar. Birim, tarih ve hesapları kendiniz doğrulayın. Kontroller yalnızca hatırlatma amaçlıdır. Uyarılar PDF'ye de yazılır.</div></div>
+  <div class="card navy">
+    <div class="k">Teslim</div>
+
+    <div id="message" role="status"></div>
+    <label id="confirm"><input id="ack" type="checkbox">Raporumu kontrol ettim. Teslimden sonra değiştiremeyeceğimi biliyorum.</label>
+    <button class="btn big" id="send" disabled>Raporu teslim et</button>
+    <p class="hint" style="color:#dae9ee;margin:15px 0 6px">İsterseniz raporun bir kopyasını cihazınıza indirin. PDF oluşturduğunuzda teslim yapılmaz.</p>
+    <button class="btn big sec" id="mk">PDF'yi hazırla</button>
+    <div id="ready" class="hide">
+      <div class="thumbs" id="thumbs"></div>
+      <button class="btn big wa" id="share">PDF’yi paylaş</button>
+      <button class="btn big sec" id="dl">PDF'yi telefona indir</button>
+<p id="dlhint" class="hint" style="color:#dce9ec"></p>
+    </div>
+  </div>
+  <p class="note"><button class="btn sec" id="reset" style="font-size:13px;padding:8px 12px">Bu cihazdaki taslağı sil</button></p>
+</section>
+</div>
+  <p class="foot">Ekonomi ve Finansta Vaka Analizi<br>Ders tasarımı ve içerik &nbsp; Dr. Hakan Kırbaş</p>
+</main>
+
+<nav hidden>
+  <div class="wc"><b id="wc">0</b>kelime</div>
+  <button class="btn sec" id="back">Geri</button>
+  <button class="btn pri" id="next">İleri</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<div id="cover" role="alert" hidden><h2 id="why"></h2><p>Raporunuzu sürdürmek için diğer pencereyi kapatıp bu sayfaya tam ekran dönün. Yazma ve teslim geçici olarak durdu.</p></div>
+<script src="config.js"></script><script src="cases.js"></script>
+<script src="report.js"></script><script src="net.js"></script><script src="student.js"></script>
+<script src="focus.js"></script></body></html>
