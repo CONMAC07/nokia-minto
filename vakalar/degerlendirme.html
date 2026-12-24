@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="minto-feedback" content="1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-yqX9R3/5KnVH7Z6zVr2rT3lThAeD2M2trM6RAPZGVSs=' https://www.gstatic.com/firebasejs/13.5.1/ https://*.europe-west1.firebasedatabase.app/.lp; style-src 'unsafe-inline'; connect-src https://www.gstatic.com https://*.googleapis.com https://*.europe-west1.firebasedatabase.app wss://*.europe-west1.firebasedatabase.app; frame-src https://*.firebaseapp.com https://*.europe-west1.firebasedatabase.app/.lp; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="minto-feedback" content="1.1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-su8HcgnlVIpW1qRjwMTiy75OgtbeV07ytILfQ1ClJ9U=' https://www.gstatic.com/firebasejs/13.5.1/ https://*.europe-west1.firebasedatabase.app/.lp; style-src 'unsafe-inline'; connect-src https://www.gstatic.com https://*.googleapis.com https://*.europe-west1.firebasedatabase.app wss://*.europe-west1.firebasedatabase.app; frame-src https://*.firebaseapp.com https://*.europe-west1.firebasedatabase.app/.lp; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Minto • Değerlendirmem</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f6f5;color:#163047;font:16px/1.55 -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{width:min(540px,92%);margin:clamp(20px,8vh,90px) auto}header{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:750;letter-spacing:1.4px;color:#385367}svg{width:37px;height:34px}article{background:#fff;border:1px solid #d9e3e6;margin:24px 0 18px;border-radius:18px;padding:clamp(21px,5vw,35px);box-shadow:0 8px 36px #152e4309}h1{font:700 clamp(28px,6vw,38px)/1.16 Georgia,serif;margin:15px 0 18px}p{margin:0 0 18px}#tag{font-size:13px;color:#08665f;background:#e5f6f1;border-radius:5px;display:inline-block;padding:4px 10px;font-weight:bold}a,button{font:inherit;color:#fff;background:#006961;display:block;text-align:center;text-decoration:none;padding:13px 14px;border:none;border-radius:9px;width:100%;font-weight:650;cursor:pointer}button:disabled{opacity:.6;cursor:wait}a:hover,button:hover{background:#005650}button.minor{color:#17545b;background:#edf4f4;margin-top:10px}aside{font-size:14px;color:#486070;padding:0 12px}aside strong{display:block;color:#18354a;margin-bottom:5px}[hidden]{display:none!important}:focus-visible{outline:3px solid #c47622;outline-offset:3px}
+#notice{padding:12px 14px;font-size:14px;line-height:1.5;border-left:3px solid #006961;background:#f1f6f5;color:#294859}#warning{margin-top:12px;font-size:14px;color:#864617}
 </style>
 </head>
 <body>
@@ -18,8 +19,10 @@
 <article><span id="tag">Öğrenci erişimi</span>
 <h1>Değerlendirmem</h1>
 <div role="status" aria-live="polite"><p id="message">Teslim oturumunuz kontrol ediliyor…</p></div>
-<button id="request" hidden>Değerlendirmemi getir</button>
-<a id="file" download="Minto_Degerlendirmem.pdf" target="_blank" rel="noopener" hidden>PDF’imi indir</a>
+<p id="notice">Öğretim elemanınız, raporun bu tarayıcıya en son ne zaman ulaştığını ve indirme düğmesine en son ne zaman bastığınızı görebilir. Her iki zaman da kaydedilir. Bu kayıtlar, dosyayı kaydettiğinizi veya okuduğunuzu göstermez.</p>
+<button id="request" aria-describedby="notice" hidden>Değerlendirmemi getir</button>
+<a id="file" aria-describedby="notice" download="Minto_Degerlendirmem.pdf" target="_blank" rel="noopener" hidden>PDF’imi indir</a>
+<p id="warning" role="status" hidden></p>
 <button id="retry" class="minor" hidden>Yeniden kontrol et</button>
 <button id="logout" class="minor" hidden>Bu cihazdan çık</button>
 </article>
@@ -34,7 +37,7 @@ const unavailable=()=>show('Rapor henüz açılamıyor','Bu oturum için erişil
 const network=()=>show('Bağlantı kurulamadı','İnternet bağlantınızı kontrol edin ve yeniden deneyin.','retry');
 const q=new URL(location.href).searchParams, sid=q.get('s'), cid=q.get('v');
 let blobURL,stop,active=true,serial=0;
-function clear(){serial++;stop?.();stop=null;$('file').removeAttribute('href');$('file').hidden=true;if(blobURL)URL.revokeObjectURL(blobURL);blobURL=null}
+function clear(){serial++;stop?.();stop=null;$('file').onclick=null;$('file').removeAttribute('href');$('file').hidden=true;$('warning').hidden=true;if(blobURL)URL.revokeObjectURL(blobURL);blobURL=null}
 function hide(){active=false;clear();$('logout').hidden=true;show('Oturum','Yeniden açmak için oturumu kontrol edin.','retry')}
 $('retry').onclick=()=>location.reload();
 addEventListener('pagehide',hide);
@@ -64,6 +67,17 @@ async function check(){
    if(!valid()){missing();return}
    show('Kontrol ediliyor','Kişisel değerlendirmeniz doğrulanıyor…');
    const abort=()=>{if(pass===serial){clear();unavailable()}};
+   const receipt='mintoReceipts/'+cid+'/'+sid+'/'+uid+'/';
+   let readyHash='';
+   async function record(field){
+    if(pass!==serial||!valid()||!readyHash)return;
+    try{await D.set(D.ref(db,receipt+field),D.serverTimestamp())}
+    catch{
+     if(pass!==serial||!valid())return;
+     $('warning').textContent='Erişim veya tıklama kaydı doğrulanamadı. PDF’yi yine de indirebilirsiniz.';
+     $('warning').hidden=false;
+    }
+   }
    stop=D.onValue(D.ref(db,'mintoFeedback/'+cid+'/'+sid+'/files/'+uid),async snapshot=>{
     try{
      const r=snapshot.val();
@@ -71,11 +85,17 @@ async function check(){
      const bytes=Uint8Array.from(atob(r.pdf),c=>c.charCodeAt(0));
      const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
      if(!valid()||pass!==serial)return;
-     if(sha!==r.sha256){abort();return}
-     if(blobURL)URL.revokeObjectURL(blobURL);
+     if(sha!==r.sha256||(readyHash&&readyHash!==sha)){abort();return}
+     if(readyHash)return;
      blobURL=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
      $('file').href=blobURL;
+     readyHash=sha;
+     $('file').onclick=e=>{
+      if(pass!==serial||!valid()||$('file').hidden||!blobURL){e.preventDefault();return}
+      if(e.isTrusted&&!e.defaultPrevented)void record('clickedAt');
+     };
      show('Raporunuz hazır','Puanınız, geri bildiriminiz ve örnek hesaplarınız kişisel PDF dosyanızda.','file');
+     void record('receivedAt');
     }catch{abort()}
    },abort);
    setTimeout(()=>{if(pass===serial&&$('file').hidden){clear();network()}},18000);
