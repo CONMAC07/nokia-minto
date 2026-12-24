@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="minto-feedback" content="1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-yqX9R3/5KnVH7Z6zVr2rT3lThAeD2M2trM6RAPZGVSs=' https://www.gstatic.com/firebasejs/13.5.1/ https://*.europe-west1.firebasedatabase.app/.lp; style-src 'unsafe-inline'; connect-src https://www.gstatic.com https://*.googleapis.com https://*.europe-west1.firebasedatabase.app wss://*.europe-west1.firebasedatabase.app; frame-src https://*.firebaseapp.com https://*.europe-west1.firebasedatabase.app/.lp; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Minto • Değerlendirmem</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6f5;color:#163047;font:16px/1.55 -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{width:min(540px,92%);margin:clamp(20px,8vh,90px) auto}header{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:750;letter-spacing:1.4px;color:#385367}svg{width:37px;height:34px}article{background:#fff;border:1px solid #d9e3e6;margin:24px 0 18px;border-radius:18px;padding:clamp(21px,5vw,35px);box-shadow:0 8px 36px #152e4309}h1{font:700 clamp(28px,6vw,38px)/1.16 Georgia,serif;margin:15px 0 18px}p{margin:0 0 18px}#tag{font-size:13px;color:#08665f;background:#e5f6f1;border-radius:5px;display:inline-block;padding:4px 10px;font-weight:bold}a,button{font:inherit;color:#fff;background:#006961;display:block;text-align:center;text-decoration:none;padding:13px 14px;border:none;border-radius:9px;width:100%;font-weight:650;cursor:pointer}button:disabled{opacity:.6;cursor:wait}a:hover,button:hover{background:#005650}button.minor{color:#17545b;background:#edf4f4;margin-top:10px}aside{font-size:14px;color:#486070;padding:0 12px}aside strong{display:block;color:#18354a;margin-bottom:5px}[hidden]{display:none!important}:focus-visible{outline:3px solid #c47622;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<header><svg viewBox="0 0 44 40" aria-hidden="true"><path fill="#006b65" d="M22 1 30 15H14Z M12 18H32L37 26H7Z"/><path fill="#193951" d="M5 29H39L44 38H0Z"/></svg>MINTO &nbsp; / &nbsp; VAKA ANALİZİ</header>
+<article><span id="tag">Öğrenci erişimi</span>
+<h1>Değerlendirmem</h1>
+<div role="status" aria-live="polite"><p id="message">Teslim oturumunuz kontrol ediliyor…</p></div>
+<button id="request" hidden>Değerlendirmemi getir</button>
+<a id="file" download="Minto_Degerlendirmem.pdf" target="_blank" rel="noopener" hidden>PDF’imi indir</a>
+<button id="retry" class="minor" hidden>Yeniden kontrol et</button>
+<button id="logout" class="minor" hidden>Bu cihazdan çık</button>
+</article>
+<aside><strong>Oturumunuzu koruyun</strong>Ödevi gönderdiğiniz cihazı ve tarayıcıyı kullanın. Ortak cihazda PDF indirmeyin ve işiniz bittiğinde çıkış yapın. Oturumunuz silindiyse öğretim elemanınızla görüşün. Öğrenci numarasıyla erişim verilmez.</aside>
+</main>
+<script src="config.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const show=(t,m,next)=>{$('tag').textContent=t;$('message').textContent=m;for(const x of ['request','retry','file'])$(x).hidden=x!==next};
+const missing=()=>show('Oturum bulunamadı','Teslimi yaptığınız tarayıcıda bu bağlantıyı açın. Mesajlaşma uygulamasından geldiyseniz bağlantıyı kopyalayıp o tarayıcıya yapıştırın.','retry');
+const unavailable=()=>show('Rapor henüz açılamıyor','Bu oturum için erişilebilir bir değerlendirme bulunamadı. Yayın açıldığında aynı bağlantıyı tekrar kullanın.','retry');
+const network=()=>show('Bağlantı kurulamadı','İnternet bağlantınızı kontrol edin ve yeniden deneyin.','retry');
+const q=new URL(location.href).searchParams, sid=q.get('s'), cid=q.get('v');
+let blobURL,stop,active=true,serial=0;
+function clear(){serial++;stop?.();stop=null;$('file').removeAttribute('href');$('file').hidden=true;if(blobURL)URL.revokeObjectURL(blobURL);blobURL=null}
+function hide(){active=false;clear();$('logout').hidden=true;show('Oturum','Yeniden açmak için oturumu kontrol edin.','retry')}
+$('retry').onclick=()=>location.reload();
+addEventListener('pagehide',hide);
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+async function check(){
+ if(location.protocol!=='https:'||location.hostname!=='conmac07.github.io'||!/^[A-Za-z0-9_-]{20}$/.test(sid||'')||!/^[a-z0-9][a-z0-9-]{0,47}$/.test(cid||'')||q.getAll('s').length!==1||q.getAll('v').length!==1){
+  show('Bağlantı eksik','Öğretim elemanınızın bu ders için paylaştığı değerlendirme bağlantısını veya QR kodunu kullanın.');return
+ }
+ const [A,F,D]=await Promise.all(['app','auth','database'].map(name=>import('https://www.gstatic.com/firebasejs/13.5.1/firebase-'+name+'.js')));
+ const app=A.initializeApp(window.MINTODB,'MintoOgrenci'),auth=F.getAuth(app);
+ await F.setPersistence(auth,F.browserLocalPersistence);await auth.authStateReady();
+ if(!auth.currentUser?.isAnonymous){missing();return}
+ const uid=auth.currentUser.uid,db=D.getDatabase(app);
+ const valid=()=>active&&auth.currentUser?.uid===uid&&auth.currentUser?.isAnonymous;
+ F.onAuthStateChanged(auth,u=>{if(!u?.isAnonymous||u.uid!==uid){hide();missing()}});
+ const path='minto/'+cid+'/'+sid+'/reports/'+uid+'/submitted';
+ const stamp=(await D.get(D.ref(db,path))).val();
+ if(!valid()||!Number.isSafeInteger(stamp)){missing();return}
+ $('logout').hidden=false;
+ $('logout').onclick=async()=>{
+  if(!confirm('Çıkıştan sonra bu anonim teslim oturumunu geri açamazsınız. Çıkmak istiyor musunuz?'))return;
+  hide();try{await F.signOut(auth);show('Çıkış yapıldı','Bu tarayıcıdaki Minto oturumu kapatıldı.')}catch{show('Çıkış tamamlanmadı','Oturumunuzu kapatmak için bağlantınızı kontrol edip yeniden deneyin.','retry')}
+ };
+ show('Teslim bulundu','Bu tarayıcıdan '+new Date(stamp).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'long',timeStyle:'short'})+' tarihinde bir rapor gönderildi. Yalnızca kendi tesliminiz için devam edin.','request');
+ $('request').onclick=()=>{
+   clear();const pass=serial;
+   if(!valid()){missing();return}
+   show('Kontrol ediliyor','Kişisel değerlendirmeniz doğrulanıyor…');
+   const abort=()=>{if(pass===serial){clear();unavailable()}};
+   stop=D.onValue(D.ref(db,'mintoFeedback/'+cid+'/'+sid+'/files/'+uid),async snapshot=>{
+    try{
+     const r=snapshot.val();
+     if(!r||r.submitted!==stamp||typeof r.pdf!=='string'||r.pdf.length>400000||!r.pdf.startsWith('JVBERi0')||!/^[a-f0-9]{64}$/.test(r.sha256))return abort();
+     const bytes=Uint8Array.from(atob(r.pdf),c=>c.charCodeAt(0));
+     const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+     if(!valid()||pass!==serial)return;
+     if(sha!==r.sha256){abort();return}
+     if(blobURL)URL.revokeObjectURL(blobURL);
+     blobURL=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+     $('file').href=blobURL;
+     show('Raporunuz hazır','Puanınız, geri bildiriminiz ve örnek hesaplarınız kişisel PDF dosyanızda.','file');
+    }catch{abort()}
+   },abort);
+   setTimeout(()=>{if(pass===serial&&$('file').hidden){clear();network()}},18000);
+ };
+}
+const wait=setTimeout(()=>{if(active)network()},20000);
+check().catch(network).finally(()=>clearTimeout(wait));
+</script>
+</body></html>
