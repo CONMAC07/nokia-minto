@@ -199,7 +199,13 @@ function receipt(record){
     try{const blob=await MintoReport.pdf(S),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=VAKA.id+'_Minto_'+asciiName(S.no)+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
     catch{toast('Rapor alındı. PDF oluşturulamadı.')}finally{btn.disabled=false}
  };
- $('#leave').onclick=async()=>{try{await remote.logout();location.replace(location.pathname+'?v='+encodeURIComponent(VAKA.id))}catch{toast('Çıkış yapılamadı. Yeniden deneyin.')}};
+ if(DEMO)put('leaveHint','Bu yerel provada gerçek değerlendirme PDF’si yayımlanmaz. Çıkış yaparsanız prova teslim oturumunuz kapanır.');
+ $('#leave').onclick=async()=>{
+   if(!confirm(DEMO?'Çıkıştan sonra bu prova teslim oturumuna yeniden erişemezsiniz. Çıkış yapmak istiyor musunuz?':'Çıkıştan sonra bu anonim teslim oturumuna yeniden erişemezsiniz. Kişisel cihazınızda değerlendirme PDF’sini daha sonra açmak için sekmeyi kapatmanız yeterli. Ortak cihazdaysanız çıkış yapın. Çıkış yapmak istiyor musunuz?'))return;
+   const btn=$('#leave');btn.disabled=true;
+   try{await remote.logout();location.replace(location.pathname+'?v='+encodeURIComponent(VAKA.id))}
+   catch{btn.disabled=false;toast('Çıkış yapılamadı. Yeniden deneyin.')}
+ };
  window.scrollTo(0,0);
 }
 $('#ack').onchange=()=>{errorMsg='';refresh()};
