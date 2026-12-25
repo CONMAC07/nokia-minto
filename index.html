@@ -331,7 +331,7 @@ body.inQuiz{overflow:hidden}body.inQuiz>*:not(#examQuiz){display:none!important}
   </div>
   <div class="card light"><div class="k">Göndermeden önce</div><p class="lead" style="margin:0">İki alternatifin güçlü yanlarını ve eleme nedenlerinizi yazdınız mı? En önemli varsayımı nasıl sınayacağınızı, izleyeceğiniz göstergeyi ve başka bir seçeneğe geçme koşulunu açıkladınız mı?</p></div>
   <div class="card"><div class="k">Otomatik kontroller</div><div id="checks"></div>
-    <div class="hint" style="margin-top:8px">Sayı ve tarih uyarıları teslimi engellemez. Kanıtlarınızın yılını ve birimini dosyadan kontrol edin. Tablo 1 Nokia Grubu’nun finansal verilerini, Tablo 2 sevkiyat, pazar payı ve satış fiyatlarını, Tablo 3 ise seçili işletim sistemlerini gösterir.</div></div>
+    <div class="hint" style="margin-top:8px">Boş veya eksik bir rapor için ayrıca onayınız istenir. Sayı ve tarih uyarıları teslimi engellemez. Kanıtlarınızın yılını ve birimini dosyadan kontrol edin. Tablo 1 Nokia Grubu’nun finansal verilerini, Tablo 2 sevkiyat, pazar payı ve satış fiyatlarını, Tablo 3 ise seçili işletim sistemlerini gösterir.</div></div>
   <div class="card navy">
     <div class="k">Teslim</div>
 
@@ -344,6 +344,35 @@ body.inQuiz{overflow:hidden}body.inQuiz>*:not(#examQuiz){display:none!important}
 </div>
   <p class="foot">Ekonomi ve Finansta Vaka Analizi<br>Ders tasarımı ve içerik &nbsp; Dr. Hakan Kırbaş</p>
 </main>
+<style>
+#incompleteDialog{box-sizing:border-box;background:#fff;border:0;border-radius:19px;color:#173448;width:min(94vw,490px);max-width:94vw;max-height:91vh;max-height:91dvh;padding:21px 20px;margin:auto;overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 44px #00162740;line-height:1.46;overflow-wrap:anywhere}
+#incompleteDialog::backdrop{background:rgba(4,23,36,.69)}
+#incompleteDialog h2{font-size:22px;line-height:1.18;color:#142e41;margin:6px 0 12px}
+#incompleteDialog p{font-size:15px;margin:8px 0}
+#incompleteDialog #typeKicker{font-size:12px;letter-spacing:.1em;font-weight:750;color:#00645c}
+#missingItems{font-size:14px;background:#fff4e0;border-radius:12px;color:#74410b;padding:11px 12px 11px 29px;margin:12px 0;line-height:1.45}
+#missingItems li+li{margin-top:6px}
+#incompleteDialog[data-kind=empty] #missingItems{background:#ffebe8;color:#982f23}
+#incompleteDialog .verifyIncomplete{cursor:pointer;display:flex;align-items:flex-start;gap:11px;padding:13px 10px;margin:14px 0;background:#eff6f7;border-radius:10px;font-weight:600;font-size:15px;color:#18364b}
+#confirmIncomplete{flex:none;height:21px;width:21px;margin:0;accent-color:#116861}
+#incompleteDialog button{display:block;width:100%;margin:7px 0 0;min-height:45px;border-radius:11px;font:inherit;font-weight:700;white-space:normal;cursor:pointer}
+#editReport{background:#006b66;color:white;border:1px solid #006b66}
+#submitAsIs{background:white;color:#8a3422;border:1px solid #bd7b64}
+#submitAsIs:disabled{color:#667984;cursor:default;background:#f1f4f6;border:1px solid #d6e0e4}
+#reviewTime{color:#7f4210;font-variant-numeric:tabular-nums;font-size:14px;font-weight:700}
+body:has(#incompleteDialog[open]){overflow:hidden}
+</style>
+<dialog id="incompleteDialog" aria-labelledby="missingTitle" aria-describedby="missingExplain">
+ <div id="typeKicker">NOKIA &nbsp; / &nbsp; MİNTO RAPORU</div>
+ <h2 id="missingTitle"></h2>
+ <div id="reviewTime"></div>
+ <ul id="missingItems"></ul>
+ <p id="missingExplain"></p>
+ <label class="verifyIncomplete"><input type="checkbox" id="confirmIncomplete"><span id="confirmText"></span></label>
+ <button id="editReport" type="button" autofocus>Rapora geri dön</button>
+ <button id="submitAsIs" type="button" disabled>Bu haliyle teslim et</button>
+</dialog>
+
 
 <nav hidden>
   <div class="wc"><b id="wc">0</b>kelime</div>
@@ -639,6 +668,13 @@ function layoutPages(submitted) {
   function untaggedPara(c) { para(c.t, { tag: c.tag || 'x', indent: 24 }); }
 
   newPage();
+  const delivery=MintoReport.review(S),acknowledged=MintoReport.confirmation(S);
+  heading(delivery.label);
+  if(delivery.kind==='empty'){
+    para('Bu sınav kâğıdında yazılı yanıt bulunmuyor.');
+    para(acknowledged?'Öğrenci boş teslim uyarısını gördü ve raporu boş göndermeyi onayladı.':'Kayıtta boş teslim için ayrıca verilmiş bir onay bulunmuyor.');
+  }else{
+  if(delivery.kind==='partial')para(acknowledged?'Öğrenci eksiklerini görüp bu haliyle teslim etmeyi onayladı.':'Eksik teslim için ayrı onay kaydı yok.',{font:'500 21px '+FONT,lh:29,color:'#864306'});
   // Piramit
   heading('Piramit');
   const topL = lines(clip(S.karar,260) || '—', `700 23px ${FONT}`, PW - 2 * M - 60);
@@ -685,6 +721,7 @@ function layoutPages(submitted) {
     para(`${c.s === 'ok' ? 'Uygun  ·' : c.s === 'warn' ? 'Kontrol edin  ·' : 'Eksik  ·'}  ${c.t}${d ? ': ' + d : ''}`, { font: `400 19px ${FONT}`, lh: 27, after: 4, color: c.s === 'ok' ? '#1E7F4F' : c.s === 'warn' ? '#8A5A00' : '#B8322A' });
   });
 
+  }
   // altbilgi
   pages.forEach((c, i) => {
     const x = c.getContext('2d');
@@ -752,10 +789,46 @@ const MintoReport=(()=>{
   }
   function withState(s,fn){const old=S;try{S=s;return fn()}finally{S=old}}
   function allChars(s){return withState(s,()=>allText().join('').length)}
-  function read(body){if(typeof body!=='string'||body.length>50000)throw new Error('Rapor boyutu geçersiz.');return validate(JSON.parse(body))}
+// Teslim türünü her okumada yanıt alanlarından yeniden hesapla.
+function review(s){
+ return withState(s,()=>{
+  const count=wcount(),issues=[];
+  const content=t=>!!t.replace(/[\s\u200B-\u200F\u2060\uFEFF]/gu,'');
+  const empty=!allText().some(content);
+  const kind=empty?'empty':'partial';
+  const names={complete:'Eksiksiz teslim',partial:'Eksik teslim',empty:'Boş teslim'};
+  if(empty)return {kind,label:names[kind],count,issues:['Yanıt alanlarının tamamı boş.']};
+  const missing=[['karar','Ana karar'],['durum','Durum'],['komp','Karmaşıklık'],['soru','Karar sorusu'],['alt','Alternatiflerin değerlendirilmesi'],['uyg','Varsayım ve uygulama']].filter(([k])=>!content(s[k])).map(([,v])=>v);
+  if(missing.length)issues.push('Boş alanlar • '+missing.join(', '));
+  s.g.forEach((g,i)=>{
+   const reason=[],used=g.cumleler.filter(c=>content(c.t));
+   if(!content(g.baslik))reason.push('başlık yok');
+   if(!used.some(c=>c.tag==='kanit'))reason.push('kanıt etiketi taşıyan cümle yok');
+   const n=used.filter(c=>!c.tag).length;
+   if(n)reason.push(n+' cümle etiketsiz');
+   if(reason.length)issues.push((i+1)+'. gerekçe • '+reason.join(', '));
+  });
+  const risk=s.risk.filter(c=>content(c.t));
+  if(!risk.length)issues.push('Risk belirtilmemiş.');
+  else if(risk.some(c=>!c.tag))issues.push('Riskler • '+risk.filter(c=>!c.tag).length+' cümle etiketsiz.');
+  if(count<300||count>600)issues.push(count+' kelime yazdınız. İstenen uzunluk 300–600 kelime.');
+  const result=issues.length?'partial':'complete';
+  return {kind:result,label:names[result],count,issues};
+ });
+}
+function confirmation(s){
+ const state=review(s),m=s.submission;
+ return !!(m&&m.version==='NOK-T1'&&m.kind===state.kind&&state.kind!=='complete'&&m.confirmed===true&&Number.isSafeInteger(m.at)&&m.at>0&&Number.isFinite(new Date(m.at).getTime()));
+}
+
+  function read(body){if(typeof body!=='string'||body.length>50000)throw new Error('Rapor boyutu geçersiz.');const parsed=JSON.parse(body),s=validate(parsed);
+    const m=parsed.submission;
+    if(m?.version==='NOK-T1'&&['empty','partial','complete'].includes(m.kind))s.submission={version:m.version,kind:m.kind,confirmed:m.confirmed===true,at:m.at};
+    return s
+  }
   function inspect(s){return withState(s,()=>({count:wcount(),checks:checks(),svg:pyramidSVG(),end:null,liq:null}))}
   async function pdf(s,submitted){const pages=withState(s,()=>layoutPages(submitted));try{return await buildPdf(pages)}finally{pages.forEach(c=>{c.width=c.height=1})}}
-  return {read,inspect,pdf,validate,restore};
+  return {read,inspect,pdf,validate,restore,review,confirmation};
 })();
 
 </script><script>
@@ -1000,6 +1073,7 @@ function syncFlow(){
  const next=post?'postReceipt':!registered?'entry':metaNow?.quizPin&&!late&&!pending?'quiz':frozen?'receipt':sessionOpen?'writing':'paused';
  const end=late?extraNow.until:metaNow?.deadline;
  const left=next==='writing'&&end?(late?'Ek teslim · ':'Kalan süre · ')+countdown(end-nowLocal()):'';
+ if(confirmBox.open){if(next!=='writing'||!online||!canSubmit())dismissReview();else if(left!==clockText)put('reviewTime',left)}
  if(left!==clockText){clockText=left;put('leftTime',left);$('#leftTime').hidden=!left}
  if(next===lastFlow){if(next==='entry'&&sessionOpen!==!$('#rosterGate').hidden)lastFlow='';else return}
  const last=lastFlow;lastFlow=next;
@@ -1048,6 +1122,7 @@ let room='',errorMsg='',stopMeta,stopNet;
 function put(id,v){$('#'+id).textContent=v??''}
 function status(t,bad=false){put('status',t);$('#status').classList.toggle('bad',bad)}
 function refresh(){
+  if(confirmBox.open&&!canSubmit())dismissReview();
   if(frozen||lastFlow==='quiz'||lastFlow==='paused')return;
   const ack=$('#ack').checked;
   $('#send').disabled=pending||!sessionOpen||!online||!ack;
@@ -1059,7 +1134,7 @@ function refresh(){
     put('wait',!online?'İnternet bağlantısı bekleniyor. Bağlantınız kesildiyse tekrar deneyebilirsiniz.':metaNow?.quizPin?'Test aşamasına geçildi. Sınava başladığınız tarayıcıyı kullanın.':metaNow&&!sessionOpen?'Teslim açık değil. Gözetmene başvurun veya açılmasını bekleyin.':waitText);
     $('#retry').hidden=online;
   }
-  put('message',pending?'Onay gelene kadar sayfayı açık tutun.':errorMsg||(!online?'Bağlantı kurulunca tekrar deneyin.':!sessionOpen?'Oturum şu anda teslim almıyor. PDF kopyanızı indirebilirsiniz.':'Öğrenci numaranızı kontrol edin. Öğrenci numaranızla yalnız bir rapor teslim edebilirsiniz.'));
+  put('message',pending?'Onay gelene kadar sayfayı açık tutun.':errorMsg||(!online?'Bağlantı kurulunca tekrar deneyin.':!sessionOpen?'Oturum şu anda teslim almıyor. Gözetmene başvurun.':'Öğrenci numaranızı kontrol edin. Öğrenci numaranızla yalnız bir rapor teslim edebilirsiniz.'));
 }
 function populate(){
  document.title=VAKA.name+' Final Sınavı · Minto Raporu';
@@ -1091,7 +1166,7 @@ function receipt(record){
  $('#sentHint').hidden=false;
  put('received',DEMO?'Prova tamamlandı':'Raporunuz teslim edildi');
  status(VAKA.name+'   /   '+(room||'Minto karar raporu'));
- put('proof',(DEMO?'Gerçek teslim yapılmadı. ':'')+'Kayıt zamanı '+new Date(record.submitted).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})+' · '+wcount()+' kelime · Öğrenci no …'+S.no.trim().slice(-4));
+ put('proof',(DEMO?'Gerçek teslim yapılmadı. ':'')+'Kayıt zamanı '+new Date(record.submitted).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})+' · '+wcount()+' kelime · '+MintoReport.review(done).label+' · Öğrenci no …'+S.no.trim().slice(-4));
  $('#leave').onclick=async()=>{
    if(!confirm('Bu cihazdan çıkınca aynı oturumdaki raporunuza tekrar ulaşamayabilirsiniz. Çıkmak istiyor musunuz?'))return;
    try{
@@ -1103,30 +1178,53 @@ function receipt(record){
  };
  window.scrollTo(0,0);syncFlow();
 }
-function missing(){
- if(!S.ad.trim()||!S.no.trim())return [0,'Adınızı ve öğrenci numaranızı yazın.'];
- if(!/^\d+$/.test(S.no.trim()))return [0,'Öğrenci numaranızı yalnızca rakamlarla yazın.'];
- if(!S.karar.trim())return [1,'Ana kararınızı yazın.'];
- if(!S.durum.trim()||!S.komp.trim()||!S.soru.trim())return [1,'Durum, karmaşıklık ve soru alanlarını tamamlayın.'];
- for(const [i,g] of S.g.entries()){
-   if(!g.baslik.trim())return [2,(i+1)+'. gerekçenin başlığına iddianızı yazın.',i];
-   if(!g.cumleler.some(c=>c.t.trim()&&c.tag==='kanit'))return [2,(i+1)+'. gerekçeye en az bir kanıt ekleyin ve etiketleyin.',i];
-   if(g.cumleler.some(c=>c.t.trim()&&!c.tag))return [2,(i+1)+'. gerekçedeki cümleleri etiketleyin.',i];
- }
- if(!S.alt.trim()||!S.uyg.trim())return [3,'Diğer iki seçeneği ve uygulama adımlarınızı açıklayın.'];
- if(!S.risk.some(c=>c.t.trim())||S.risk.some(c=>c.t.trim()&&!c.tag))return [3,'En az bir risk yazın ve risk cümlelerini etiketleyin.'];
- return null;
+const confirmBox=$('#incompleteDialog'),confirmCheck=$('#confirmIncomplete'),asIs=$('#submitAsIs');
+let reviewSnapshot=null;
+function canSubmit(){
+ return registered&&S.no===registered.no&&S.ad===registered.name&&examNotice?.read&&examNotice.rules&&!pending&&!frozen&&remote&&online&&lastFlow==='writing'&&(normalTime()||lateTime())&&$('#ack').checked;
 }
+function dismissReview(){
+ reviewSnapshot=null;confirmCheck.checked=false;asIs.disabled=true;
+ if(confirmBox.open)confirmBox.close();
+}
+function showReview(summary,snapshot){
+ const empty=summary.kind==='empty';
+ reviewSnapshot=snapshot;
+ confirmBox.dataset.kind=summary.kind;
+ put('missingTitle',empty?'Boş rapor teslim ediyorsunuz':'Raporunuzda eksikler var');
+ put('reviewTime',$('#leftTime').textContent);
+ const items=summary.issues.map(x=>{const li=document.createElement('li');li.textContent=x;return li});
+ $('#missingItems').replaceChildren(...items);
+ put('missingExplain',empty?'Boş teslim kayda geçecek. Teslimden sonra bu rapora yanıt ekleyemezsiniz.':'Bu eksikler puanınızı etkileyebilir. Teslimden sonra yanıtlarınızı değiştiremezsiniz.');
+ put('confirmText',empty?'Boş sınav kâğıdı teslim ettiğimi onaylıyorum.':'Eksiklikleri gördüm. Raporumu bu haliyle teslim etmek istiyorum.');
+ asIs.textContent=empty?'Boş raporu teslim et':'Bu haliyle teslim et';
+ confirmCheck.checked=false;asIs.disabled=true;
+ persist();confirmBox.showModal();confirmBox.scrollTop=0;
+}
+confirmCheck.onchange=()=>{asIs.disabled=!confirmCheck.checked};
+$('#editReport').onclick=()=>{dismissReview();$('#ack').checked=false;refresh()};
+confirmBox.oncancel=e=>{e.preventDefault();$('#editReport').click()};
 $('#ack').onchange=()=>{errorMsg='';refresh()};
-$('#send').onclick=async()=>{
- if(!registered||S.no!==registered.no||S.ad!==registered.name||!examNotice?.read||!examNotice.rules||!MintoFocus.sync()||pending||frozen||!remote||!online||!(normalTime()||lateTime())||!$('#ack').checked)return;
- const miss=missing();
- if(miss){
-   if(miss[0]===2)S.gi=miss[2];
-   go(miss[0]);toast(miss[1]);return;
- }
+$('#send').onclick=()=>submitReport(false);
+asIs.onclick=()=>submitReport(true);
+async function submitReport(override){
+ if(!canSubmit()||!MintoFocus.sync()){dismissReview();syncFlow();return}
  let body;
- try{body=JSON.stringify({...MintoReport.validate(S),notice:examNotice});MintoReport.read(body)}catch(e){errorMsg=e.message;refresh();return}
+ try{
+  const clean=MintoReport.validate(S),state=MintoReport.review(clean);
+  const snapshot=JSON.stringify(clean);
+  if(state.kind!=='complete'){
+   if(!override){showReview(state,snapshot);return}
+   if(!confirmBox.open||asIs.disabled||!confirmCheck.checked||snapshot!==reviewSnapshot||confirmBox.dataset.kind!==state.kind){
+    dismissReview();errorMsg='Rapor değişti. Lütfen yeniden kontrol edin.';refresh();return
+   }
+  }else if(override){dismissReview();return}
+  const submission={version:'NOK-T1',kind:state.kind,confirmed:override,at:Date.now()};
+  body=JSON.stringify({...clean,notice:examNotice,submission});MintoReport.read(body);
+ }catch(e){dismissReview();errorMsg=e.message;refresh();return}
+ dismissReview();
+ if(!canSubmit()||!MintoFocus.sync()){syncFlow();return}
+
  pending=true;errorMsg='';persist();refresh();
  for(const el of [$('#work'),$('nav'),$('#steps')])el.inert=true;
  try{receipt(await remote.send(body))}
@@ -1137,7 +1235,7 @@ $('#send').onclick=async()=>{
    pending=false;for(const el of [$('#work'),$('nav'),$('#steps')])el.inert=false;
    refresh();syncFlow();MintoFocus.sync()
  }
-};
+}
 window.addEventListener('beforeunload',e=>{if(pending&&!frozen){e.preventDefault();e.returnValue=''}});
 async function start(){
  if(!examNotice?.read||!examNotice.rules)return;
@@ -1236,6 +1334,7 @@ const MintoFocus=(()=>{
  function sync(){
    const why=reason(),next=!!why;
    if(next&&!blocked){
+      if(confirmBox.open)dismissReview();
       persist();
       wasEditing=!!document.activeElement?.matches('textarea,input');
       previous=document.activeElement?.id||'';
