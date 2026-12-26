@@ -191,6 +191,229 @@ textarea,input{scroll-margin-top:145px;scroll-margin-bottom:105px}
   <noscript>Devam etmek için tarayıcınızda JavaScript’i etkinleştirin.</noscript>
 </article>
 <script>
+/* Gözetmen iletisi rapor metninden ve teslim işleminden ayrıdır. */
+(()=>{
+ 'use strict';
+ let active;
+ window.ogrenciMesaj=({D,db,uid,sid,ad})=>{
+  if(!D||!db||!uid||!sid||window.p4Ended)return;
+  if(active?.uid===uid&&active.sid===sid)return active.stop;
+  active?.stop();
+  const head=document.querySelector('body>header');
+  if(!head)return;
+  const key='nokia.mesaj.gizli/'+sid+'/'+uid,ref=k=>D.ref(db,'nokiaHaber/'+sid+'/'+k),staff=k=>D.ref(db,'nokiaGorevli/'+sid+'/'+k);
+  const on=[],seenSince=new Map(),acks=new Set(),els=new Map();
+  let gone=false,mode='off',connected=false,sending=false,hidden=new Set(),inbox={},all={},mine={},rows=[],granted=false,expiry=0,askedMode='off',timerOff;
+  try{hidden=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
+  const style=document.createElement('style');
+  style.textContent=`
+  #gmAc,#gmP button{cursor:pointer;min-height:42px;line-height:1.2;padding:9px 12px;border:0;border-radius:12px;font:700 14px/1.2 var(--font);color:var(--navy);background:#e4f2f0}
+  #gmAc{float:right;margin:0 0 5px 10px;max-width:47%;background:#cefbf0;color:#064c47;min-height:44px}
+  #gmAc.has{background:#f6d885;color:#453106}
+  #gmP:not([open]),#gmP [hidden],#gmAc[hidden]{display:none!important}
+  header:has(#gmAc) .steps{clear:both}
+  #gmAc{max-width:45%;font-size:13px}
+  #gmP #gmList article{text-align:left}
+  #gmP #gmText{font-size:16px}
+  @media(max-width:360px){#gmAc{padding:8px 9px;max-width:42%}}
+  
+  #gmP{margin:auto;color:var(--ink);background:white;border-radius:19px;border:0;width:min(calc(100vw - 20px),490px);max-width:100vw;max-height:none;overflow:hidden;padding:0;box-shadow:0 10px 70px #0d303b50}
+  #gmP[open]{display:flex;flex-direction:column;height:min(610px,85vh);height:min(610px,85dvh)}
+  #gmP::backdrop{background:#0b2538ab}
+  #gmP .gmBar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:10px 14px}
+  #gmP .gmTop{background:var(--navy);color:#fff;flex:none}
+  #gmP .gmTop strong{display:block;font-size:18px}
+  #gmP small{font-size:12.5px}
+  #gmP .gmTop small{color:#daf5f0}
+  #gmList{overflow:auto;overscroll-behavior:contain;min-height:64px;flex:1;display:flex;flex-direction:column;gap:9px;padding:14px;background:#f3f7f8}
+  #gmList p{font-size:14px;color:#465c64}
+  #gmList article{flex:none;padding:9px 11px;max-width:95%;border:1px solid #c5dddc;background:white;border-radius:13px;align-self:flex-start;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+  #gmList article.gmMe{align-self:flex-end;background:#d9f1ee}
+  #gmList article.gmAll{align-self:stretch;background:#fff4dc;border-color:#e3ca96}
+  #gmList article b{display:block;color:#205359;font-size:12.5px;margin-bottom:3px}
+  #gmP form{padding:10px 14px 12px;flex:none;border-top:1px solid #d6e2e2}
+  #gmP form .gmBar{padding:0;margin-top:5px}
+  #gmP form textarea{min-height:46px;max-height:86px;display:block;overflow:auto;scroll-margin:0;padding:8px 10px;font:16px/1.4 var(--font)}
+  #gmP #gmSend{background:#006f68;color:white}
+  #gmP #gmHide{background:transparent;color:#195162;font-size:13px;padding:7px 3px}
+  #gmP button:disabled{opacity:.5}
+  #gmHint{display:block;color:#435965;font-size:13px}
+  #gmErr{color:#9f342c;font-size:13px}
+  @media(max-height:430px){#gmP .gmBar.gmTop{padding-block:5px}#gmP .gmTop small{display:none}#gmP form{padding-block:5px}#gmP form textarea{height:44px}#gmList{padding:6px}}
+  `;
+  const button=document.createElement('button');
+  button.type='button';button.id='gmAc';button.hidden=true;
+  button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','gmP');button.setAttribute('aria-live','polite');
+  const dialog=document.createElement('dialog');
+  dialog.id='gmP';dialog.setAttribute('aria-labelledby','gmName');
+  dialog.innerHTML=`<div class="gmBar gmTop"><div><strong id="gmName">Gözetmen</strong><small id="gmAlias"></small></div><button type="button" id="gmClose" autofocus>Kapat</button></div>
+   <div id="gmList" role="log" aria-label="Mesajlar" aria-live="polite" tabindex="0"></div>
+   <form><small id="gmHint"></small>
+   <textarea id="gmText" aria-label="Gözetmene mesajınız" maxlength="240" autocomplete="off" rows="2" placeholder="Gözetmene mesaj yazın"></textarea>
+   <div class="gmBar"><button id="gmHide" type="button">Bende gizle</button><small id="gmCount"></small><button id="gmSend" type="submit">Gönder</button></div><p id="gmErr" role="status"></p></form>`;
+  const by=id=>dialog.querySelector('#gm'+id),feed=by('List'),box=by('Text'),send=by('Send'),hint=by('Hint'),err=by('Err'),hide=by('Hide'),count=by('Count');
+  by('Alias').textContent=String(ad||'');
+  document.head.append(style);head.prepend(button);document.body.append(dialog);
+  const blocked=()=>!!window.p4Ended||document.body.classList.contains('inQuiz')||document.getElementById('cover')?.hidden===false||!button.isConnected;
+  function close(){
+   seenSince.clear();
+   if(dialog.open)dialog.close();
+  }
+  function layout(){
+   if(!dialog.open)return;
+   by('Alias').textContent=String(ad||'')+(!document.getElementById('work').hidden?' · Rapor süresi devam eder':'');
+   const v=window.visualViewport,height=v?.height||innerHeight;
+   const h=Math.min(610,Math.max(200,height-18));
+   dialog.style.height=h+'px';
+   dialog.style.top=((v?.offsetTop||0)+Math.max(0,(height-h)/2))+'px';
+   dialog.style.bottom='auto';dialog.style.marginBlock='0';
+   if(document.activeElement===box)feed.scrollTop=feed.scrollHeight;
+  }
+  function sendState(){
+   const ask=mode==='open';
+   box.hidden=send.hidden=count.hidden=!ask;
+   send.disabled=!ask||!connected||sending||!box.value.trim()||box.value.length>240;
+   box.readOnly=sending;
+   count.textContent=box.value.length+' / 240';
+   send.textContent=sending?'İletiliyor…':'Gönder';
+   hide.hidden=!rows.length;
+   hint.textContent=!connected?'Bağlantı bekleniyor.':ask?'':mode==='announce'?'Şu anda yalnızca duyurular açık.':!granted||expiry<=nowLocal()?'Gözetmen henüz bağlı değil. Yardım için elinizi kaldırın.':'Mesajlaşma kapalı. Yardım için elinizi kaldırın.';
+   hint.hidden=!hint.textContent;
+  }
+  function update(){
+   if(gone)return;
+   const delay=expiry-nowLocal();
+   clearTimeout(timerOff);
+   if(delay>0)timerOff=setTimeout(update,Math.min(7201000,delay+50));
+   mode=granted&&delay>0?askedMode:'off';
+   const set=[];
+   for(const [group,items] of [[false,inbox],[true,all]]){
+    for(const [id,m] of Object.entries(items)){
+     if(!m||typeof m.text!=='string'||!Number.isFinite(m.at)||!(group?m.from==='all':['student','staff'].includes(m.from)))continue;
+     const k=(group?'all/':'inbox/'+uid+'/')+id;
+     if(hidden.has(k))continue;
+     set.push({k,m,group,me:m.from==='student',read:group?mine[id]===true:m.seen===true});
+    }
+   }
+   rows=set.sort((a,b)=>a.m.at-b.m.at||a.k.localeCompare(b.k));
+   const unread=rows.filter(r=>!r.me&&!r.read).length;
+   const title=unread?unread+' yeni mesaj':mode==='open'?'Gözetmene sor':mode==='announce'?'Duyurular':rows.length?'Mesajlar':'Gözetmen';
+   if(button.textContent!==title)button.textContent=title;
+   button.classList.toggle('has',!!unread);
+   button.hidden=false;
+   sendState();
+   const bottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<36;
+   const keys=new Set(rows.map(r=>r.k));
+   for(const [k,el] of els)if(!keys.has(k)){el.remove();els.delete(k);seenSince.delete(k)}
+   if(!rows.length){
+    if(!feed.childElementCount){const p=document.createElement('p');p.textContent='Henüz mesaj yok.';feed.append(p)}
+    if(button.hidden)close();
+    return;
+   }
+   feed.querySelector('p')?.remove();
+   rows.forEach((r,i)=>{
+    let el=els.get(r.k);
+    if(!el){
+     el=document.createElement('article');el.className=r.me?'gmMe':r.group?'gmAll':'';
+     el.append(document.createElement('b'),document.createTextNode(r.m.text));
+     els.set(r.k,el);
+    }
+    const label=(r.me?'Siz':r.group?'Duyuru':'Gözetmen')+' · '+new Date(r.m.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+(r.me&&r.read?' · Görüldü':'');
+    if(el.firstChild.textContent!==label)el.firstChild.textContent=label;
+    if(el.lastChild.nodeValue!==r.m.text)el.lastChild.nodeValue=r.m.text;
+    if(feed.children[i]!==el)feed.insertBefore(el,feed.children[i]||null);
+   });
+   if(bottom)feed.scrollTop=feed.scrollHeight;
+  }
+  function watch(){
+   if(gone)return;
+   if(!dialog.open||!connected||blocked()||document.hidden||!document.hasFocus()){seenSince.clear();return}
+   const bounds=feed.getBoundingClientRect(), t=performance.now();
+   for(const r of rows){
+    if(r.me||r.read||acks.has(r.k)){seenSince.delete(r.k);continue}
+    const el=els.get(r.k),b=el.getBoundingClientRect();
+    const lo=Math.max(bounds.top,b.top),hi=Math.min(bounds.bottom,b.bottom);
+    const shown=hi-lo>=.96*Math.min(b.height,bounds.height)&&hi>lo&&el.contains(document.elementFromPoint((b.left+b.right)/2,(hi+lo)/2));
+    if(!shown){seenSince.delete(r.k);continue}
+    if(!seenSince.has(r.k)){seenSince.set(r.k,t);continue}
+    if(t-seenSince.get(r.k)<2000)continue;
+    acks.add(r.k);seenSince.delete(r.k);
+    D.set(ref(r.group?'read/'+uid+'/'+r.k.split('/')[1]:r.k+'/seen'),true).catch(()=>{}).finally(()=>acks.delete(r.k));
+   }
+  }
+  button.onclick=()=>{
+   if(blocked()||dialog.open)return;
+   dialog.showModal();layout();
+   const next=rows.find(r=>!r.read&&!r.me);
+   if(next)els.get(next.k)?.scrollIntoView({block:'nearest'});else feed.scrollTop=feed.scrollHeight;
+   watch();
+  };
+  by('Close').onclick=close;
+  dialog.onclose=()=>seenSince.clear();
+  dialog.onclick=e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close()}};
+  hide.onclick=()=>{
+   if(!rows.length||!confirm('Mesajlar yalnızca sizin ekranınızdan kaldırılsın mı? Gözetmenin kayıtları korunur.'))return;
+   hidden=new Set(rows.map(r=>r.k).concat([...hidden]).slice(0,2000));
+   update();
+   try{localStorage.setItem(key,JSON.stringify([...hidden]))}catch{err.textContent='Mesajlar yalnızca bu sayfada gizlendi.'}
+  };
+  box.oninput=()=>{err.textContent='';sendState()};
+  dialog.querySelector('form').onsubmit=async e=>{
+   e.preventDefault();
+   if(!dialog.open||send.disabled||blocked()||mode!=='open'||!connected||sending||gone)return;
+   const text=box.value.trim();
+   if(!text||text.length>240)return;
+   sending=true;err.textContent='';sendState();
+   try{
+    await D.set(D.push(ref('inbox/'+uid)),{from:'student',text,at:D.serverTimestamp()});
+    box.value='';feed.scrollTop=feed.scrollHeight;
+   }catch{err.textContent='Mesaj iletilemedi. Bağlantınızı kontrol edip tekrar deneyin.'}
+   finally{sending=false;sendState()}
+  };
+  function listen(target,handle){
+   const off=D.onValue(target,s=>{if(!gone){handle(s.val());update()}},()=>{if(!gone){err.textContent='Mesaj bağlantısı kapalı.';stop()}});
+   on.push(off);
+  }
+  const clear=()=>seenSince.clear();
+  const watcher=new MutationObserver(()=>{
+   if(window.p4Ended||document.body.classList.contains('inQuiz')||!button.isConnected){stop();return}
+   if(blocked())close()
+  });
+  watcher.observe(document.body,{attributes:true,attributeFilter:['class'],childList:true});
+  const cover=document.getElementById('cover');
+  if(cover)watcher.observe(cover,{attributes:true,attributeFilter:['hidden']});
+  const timer=setInterval(watch,300);
+  function events(node,event,fn){
+   node?.addEventListener(event,fn);on.push(()=>node?.removeEventListener(event,fn))
+  }
+  events(window,'pagehide',stop);events(window,'blur',clear);
+  events(document,'visibilitychange',clear);events(feed,'scroll',watch);
+  events(window.visualViewport,'resize',layout);events(window.visualViewport,'scroll',layout);events(window,'resize',layout);
+  function stop(){
+   if(gone)return;
+   gone=true;watcher.disconnect();clearInterval(timer);clearTimeout(timerOff);close();
+   on.splice(0).forEach(f=>f?.());
+   button.remove();dialog.remove();style.remove();if(active?.stop===stop)active=null;
+  }
+  active={uid,sid,stop};
+  listen(D.ref(db,'.info/connected'),v=>connected=v===true);
+  listen(ref('mode'),v=>askedMode=['open','announce'].includes(v)?v:'off');
+  listen(ref('inbox/'+uid),v=>inbox=v||{});
+  listen(ref('all'),v=>all=v||{});
+  listen(ref('read/'+uid),v=>mine=v||{});
+  listen(staff('expires'),v=>expiry=Number(v)||0);
+  listen(staff('claim/active'),v=>granted=v===true);
+  return stop;
+ };
+})();
+
+
+
+function startStudentChat(){
+ if(!registered||window.p4Ended||!remote?.D||!remote?.db||!remote.uid||!session||metaNow?.quizPin||!metaNow?.open)return;
+ try{window.ogrenciMesaj({D:remote.D,db:remote.db,uid:remote.uid,sid:session,ad:registered.name})}catch{}
+}
+
 window.setupExamNotice = function(launch) {
   const get=id=>document.getElementById(id), article=get('examNotice'),form=get('kvForm'),
         read=get('kvRead'),rules=get('kvRules'),next=get('kvContinue');
@@ -229,12 +452,15 @@ body.inQuiz.p4Finished>#p4Swap{display:block!important;order:2;box-sizing:border
 #p4Swap p{font-size:14px;color:#183c48;padding:0 0 10px}
 #p4Swap summary:focus-visible,#p4Swap button:focus-visible{outline:3px solid #b07b21;outline-offset:1px}
 #leftTime{padding:8px 13px;color:#13584f;background:#dff4ee;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;margin-bottom:10px}
-#status{white-space:normal;overflow-wrap:anywhere;height:auto}
+#status{white-space:normal;overflow-wrap:anywhere;height:auto;padding-bottom:4px}#receipt h2{line-height:1.3}#status:focus:not(:focus-visible){outline:none}
 #pauseReport h2{color:#fff;margin:0 0 12px}#pauseReport p+p{margin-top:12px}
 #draftAlert,#deliveryIssue{background:#fff1dc;color:#79370a;border-left:5px solid #af5309}
 </style>
 <div id="leftTime" hidden></div>
 <div class="card" id="draftAlert" role="alert" hidden></div>
+<button type="button" class="btn sec" id="draftRetry" hidden>Taslağı yeniden yükle</button>
+<div class="card" id="syncWarn" role="alert" hidden style="color:#79370a;background:#fff1dc"></div>
+<div id="draftNote" role="status" hidden style="margin:6px 0 12px;color:#175e56;font-size:14px"></div>
 <div class="card" id="deliveryIssue" role="alert" hidden></div>
 <article id="pauseReport" class="card navy" hidden><h2>Rapor süresi sona erdi</h2><p id="pauseHint"></p><p>Raporunuz henüz teslim edilmedi. Ek süre açılırsa buradan devam edebilirsiniz. Öğretim elemanınız teste geçtiğinde sorular aynı ekranda açılacak.</p></article>
 <article id="waitingStart" class="card navy" role="status" hidden>
@@ -949,7 +1175,7 @@ async function p4Student(D,db,id,device){
  let stopped=false,syncing=false,next=null,acked=null,version=0,priorDevice=null;
  function stop(txt){
   if(stopped)return;
-  stopped=true;next=null;window.p4Ended=true;
+  stopped=true;next=null;window.p4Ended=true;resumeNotice.clear();
   stopNet?.();stopMeta?.();quizStop?.();
   if(document.querySelector('#incompleteDialog')?.open)document.getElementById('incompleteDialog').close();
   if(typeof tabEnded!=='undefined'){tabEnded=true;clearTimeout(saveT);releaseTab?.()}
@@ -980,24 +1206,41 @@ async function p4Student(D,db,id,device){
   };
  }
  const tell=txt=>{const n=document.getElementById('p4Sync');if(n&&!stopped)n.textContent=txt};
+ function syncWarning(text){
+  const el=document.getElementById('syncWarn');
+  if(!el||stopped||tabEnded||frozen)return;
+  el.textContent=text;el.hidden=!text||lastFlow==='quiz';
+ }
  async function flush(){
   if(syncing||stopped||!next||frozen||tabEnded)return;
   if(!online){tell('Bağlantı yok. Taslak bu tarayıcıda bekliyor.');return}
   if(!(normalTime()||lateTime()))return;
-  syncing=true;
+  syncing=true;let writing=null;
   try{
    while(next&&!stopped&&!frozen&&!tabEnded&&online){
     const body=next;next=null;
-    if(body===acked)continue;
+    if(body===acked){cloudUnsaved=false;syncWarning('');continue}
+    writing=body;
     tell('Taslak eşitleniyor…');
     const rev=version+1;
     await D.set(draft,{body,device,rev,at:D.serverTimestamp()});
-    version=rev;acked=body;tell('Taslak sunucuda · sürüm '+rev);
+    version=rev;acked=body;cloudUnsaved=!!next&&next!==body;syncWarning('');tell('Taslak sunucuda · sürüm '+rev);
    }
   }catch{
    if(!stopped&&!frozen){
     tell('Taslak sunucuda doğrulanamadı. Bu ekranı kapatmayın.');
-    if(online)try{const d=(await D.get(draft)).val();if(d?.rev>version)markStale()}catch{}
+    next=next||writing;
+    syncWarning('Sunucu kaydı henüz doğrulanmadı. Sayfayı açık tutun. Bağlantınızı kontrol edin.');
+    if(online)try{
+     const d=(await D.get(draft)).val();
+     if(d?.rev>version){
+      if(d.device===device&&d.body===writing){
+       version=d.rev;acked=d.body;cloudUnsaved=next!==acked;syncWarning('');
+       tell('Taslak sunucuda · sürüm '+version);
+       setTimeout(flush,0);
+      }else markStale()
+     }
+    }catch{}
    }
   }finally{syncing=false}
  }
@@ -1007,7 +1250,7 @@ async function p4Student(D,db,id,device){
    version=d.rev;priorDevice=d.device;acked=d.body;
    tell('Son doğrulanan taslak · sürüm '+version);
    return {body:d.body,other:priorDevice!==device};
- },push(raw){next=raw;flush()},flush};
+ },push(raw){next=raw;cloudUnsaved=raw!==acked;flush()},flush};
 }
 
  async function student(id){
@@ -1053,10 +1296,100 @@ async function p4Student(D,db,id,device){
 /* ---------- Durum ---------- */
 
 let examNotice=null,registered=null;
+const resumeNotice=(()=>{
+ const key='nokia.minto.resume.v1';
+ const clear=()=>{try{sessionStorage.removeItem(key)}catch{}};
+ const normal=()=>!DEMO&&!caseMissing&&location.protocol==='https:'&&!!session;
+ const primary=person=>!!(person?.no&&person?.name&&remote?.p4?.device&&remote.p4.device===remote.uid);
+ const signature=async person=>{
+   const bytes=new TextEncoder().encode(JSON.stringify([session,remote.uid,remote.p4.device,person.no,person.name]));
+   const buffer=await crypto.subtle.digest('SHA-256',bytes);
+   return Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,'0')).join('');
+ };
+ function read(){
+  try{
+   if(normal()&&performance.getEntriesByType('navigation')[0]?.type==='reload'){
+    const x=JSON.parse(sessionStorage.getItem(key)),n=x?.notice;
+    if(x?.tab&&x.tab===history.state?.mintoTab&&x.sid===session&&x.sig&&
+       n?.version===document.getElementById('examNotice').dataset.version&&n.read===true&&n.rules===true&&
+       Number.isSafeInteger(n.at)&&Date.now()>=n.at&&Date.now()-n.at<3*3600000)return x;
+   }
+  }catch{}
+  clear();return null;
+ }
+ async function confirm(x,person){
+   try{return primary(person)&&x.sig===await signature(person)}catch{return false}
+ }
+ async function remember(person){
+   if(!normal()||!primary(person)||window.p4Ended||tabEnded){clear();return}
+   try{
+    const sig=await signature(person),tab=crypto.randomUUID();
+    if(tabEnded||window.p4Ended)return;
+    history.replaceState({...history.state,mintoTab:tab},'');
+    sessionStorage.setItem(key,JSON.stringify({tab,sid:session,sig,notice:examNotice}));
+   }catch{clear()}
+ }
+ return {clear,read,confirm,remember};
+})();
 let KEY='',frozen=false,pending=false,sessionOpen=false,online=false,remote=null;
 S=clone(DEF);
 let saveT,failed=false,draftReady=false,draftBase=null,staleDraft=false,deliveryIssue=false;
 let releaseTab=null,tabEnded=false;
+let draftLocked=false,localOK=true,cloudOK=true,cloudUnsaved=false;
+function draftNote(text){
+ const el=document.getElementById('draftNote');if(!el)return;
+ el.textContent=text;el.hidden=!text;
+}
+function draftProblem(text,retry=false){
+ draftWarning(text);$('#draftRetry').hidden=!retry;
+}
+function ownerDraft(raw,person){
+ const saved=MintoReport.restore(raw);
+ if(saved.no!==person.no||saved.ad!==person.name)throw Error('Taslak sahibi uyuşmuyor.');
+ return saved
+}
+function filledDraft(s){
+ return s&&[s.durum,s.komp,s.soru,s.karar,s.alt,s.uyg,...s.g.flatMap(g=>[g.baslik,...g.cumleler.map(c=>c.t)]),...s.risk.map(c=>c.t)].some(t=>t.trim());
+}
+// Okumalar birbirinden bağımsız. Doğrulanmamış boş bir form bir önceki
+// taslağın üstüne kaydedilemez. Cihaz devrinde sunucu kopyası zorunludur.
+async function recoverDraft(person){
+ let raw=null,local=null,cloud=null,server=null;
+ const loan=!!remote.p4&&remote.p4.device!==remote.uid;
+ try{
+  raw=localStorage.getItem(KEY);
+  if(raw!==null)local=ownerDraft(raw,person);
+ }catch{localOK=false}
+ try{
+  cloud=await remote.p4?.restore();
+  if(cloud)server=ownerDraft(cloud.body,person);
+ }catch{cloudOK=false}
+ if(tabEnded||window.p4Ended)return;
+ const transferred=!!cloud?.other;
+ if((!cloudOK&&(!local||loan))||(!localOK&&!server)){
+   draftLocked=true;draftReady=false;
+   draftProblem('Önceki taslak doğrulanamadı. Kayıtların üzerine yazılmaması için rapor açılmadı. Bağlantınızı kontrol edip yeniden deneyin. Tarayıcı verilerini silmeyin.',true);
+   return
+ }
+ if(localOK&&localStorageChanged(raw)){markStale();draftLocked=true;return}
+ draftBase=raw;
+ // Sunucudaki dolu metin, aynı cihazda boş kalmış bir formdan üstündür.
+ const useServer=!!server&&(!local||transferred||(!filledDraft(local)&&filledDraft(server)));
+ if(useServer||local){
+   S=useServer?server:local;
+   draftNote(filledDraft(S)?'Taslağınız geri yüklendi. Kaldığınız yerden devam edebilirsiniz.':'');
+ }
+ draftReady=true;
+ if(!cloudOK){
+   draftProblem('Bu cihazdaki taslak açıldı. Sunucu kopyası doğrulanamadı. Değişiklikler şimdilik bu tarayıcıda kaydediliyor. Bağlantı düzelince yeniden deneyin.',true);
+ }else if(!localOK){
+   failed=true;
+   draftProblem('Sunucudaki taslak açıldı. Bu tarayıcıda yerel kayıt doğrulanamadı. Yeni metninizin sunucuya kaydedildiğini görmeden sayfayı kapatmayın.');
+ }
+}
+function localStorageChanged(expected){
+ try{return localStorage.getItem(KEY)!==expected}catch{localOK=false;return true}
+}
 // Aynı sınav ve öğrenci için yalnız bir açık sekme ortak taslağa yazabilir.
 function reserveTab(){
  if(!navigator.locks?.request)return Promise.resolve(true);
@@ -1082,20 +1415,33 @@ function storageFailure(){
  failed=true;
  draftWarning('Bu tarayıcıda taslak kaydı doğrulanamadı. Teslim onayı gelene kadar bu sekmeyi açık tutun.')
 }
-function persist(){
- if(!KEY||frozen||tabEnded||staleDraft||!draftReady)return;
- try{
-  const raw=JSON.stringify(S),current=localStorage.getItem(KEY);
-  // Sekme kapanırken eski içeriği geri yazma. Değişiklik yoksa hiç yazma.
+function persist(push=true){
+ if(!KEY||frozen||tabEnded||staleDraft||!draftReady||draftLocked)return;
+ const raw=JSON.stringify(S);
+ if(localOK)try{
+  const current=localStorage.getItem(KEY);
   if(current!==draftBase&&current!==raw){markStale();return}
   if(raw!==current)localStorage.setItem(KEY,raw);
-  draftBase=raw;remote?.p4?.push(raw);
-  if(failed){failed=false;draftWarning('');put('store','Taslak bu tarayıcıya kaydedilir.')}
+  draftBase=raw;
+  if(failed&&cloudOK){failed=false;draftProblem('');put('store','Taslak bu tarayıcıya kaydedilir.')}
  }catch{storageFailure()}
+ if(failed)cloudUnsaved=true;
+ if(push&&cloudOK)remote?.p4?.push(raw);
 }
-function save(){if(!pending){$("#ack").checked=false;errorMsg='';}clearTimeout(saveT);saveT=setTimeout(persist,180);invalidatePdf();refresh()}
+// Son karakteri aynı input olayında diske yaz. Ağ yazılarını birleştir.
+document.getElementById('work').addEventListener('input',()=>draftNote(''));
+function save(){
+ if(draftReady&&document.activeElement?.matches("textarea[data-f],#gpanel textarea,#rpanel textarea"))draftNote("");
+ if(!pending){$('#ack').checked=false;errorMsg=''}
+ clearTimeout(saveT);persist(false);saveT=setTimeout(persist,180);invalidatePdf();refresh()
+}
+document.getElementById('draftRetry').onclick=()=>{
+ if(tabEnded||staleDraft||pending||frozen)return;
+ if(!draftLocked){persist();if(failed||staleDraft)return}
+ location.reload()
+};
 addEventListener('storage',e=>{
- if(!KEY||frozen||tabEnded||!draftReady||(e.key!==KEY&&e.key!==null))return;
+ if(!localOK||!KEY||frozen||tabEnded||!draftReady||(e.key!==KEY&&e.key!==null))return;
  try{if(localStorage.getItem(KEY)!==draftBase)markStale()}catch{storageFailure()}
 });
 addEventListener('pagehide',()=>{
@@ -1195,7 +1541,7 @@ function renderCheck() {
 }
 function invalidatePdf(){window.__pdfReady=false}
 $('#reset').onclick = () => {
-  if(tabEnded||staleDraft||pending||frozen)return;
+  if(tabEnded||staleDraft||pending||frozen||draftLocked||!draftReady||!cloudOK||!localOK)return;
   if (!confirm('Bu telefondaki taslak silinsin mi? Bu işlem geri alınamaz.')) return;
   try {
     if(localStorage.getItem(KEY)!==draftBase){markStale();return}
@@ -1293,7 +1639,7 @@ async function publishedReport(child){
 }
 window.nokiaStudentBridge=child=>{
  if(child!==$('#examQuiz')?.contentWindow||!registered||!quizKey||!examNotice?.rules||!examNotice?.read)throw Error('Sınav oturumu açılmadı.');
- return {clockNow:nowLocal,D:remote.D,db:remote.db,uid:remote.uid,sid:session,pin:quizKey,no:registered.no,name:registered.name,notice:examNotice,ownPdf:frozen&&!deliveryIssue?()=>publishedReport(child):null};
+ return {clockNow:nowLocal,D:remote.D,db:remote.db,uid:remote.uid,sid:session,pin:quizKey,no:registered.no,name:registered.name,notice:examNotice,ownPdf:frozen&&registered?()=>publishedReport(child):null};
 };
 function syncFlow(){
  if(window.p4Ended)return;
@@ -1301,19 +1647,27 @@ function syncFlow(){
  if(!examClock.ready()){put('wait','Sınav saati doğrulanıyor. Bağlantınızı kontrol edin.');return}
  const late=lateTime(),awaitClock=waitingForClock(),entryOpen=awaitClock||normalTime();
  sessionOpen=!!(normalTime()||late);
- const post=!!(quizFinal&&extraNow?.stage==='after'&&frozen&&!deliveryIssue&&!showSummary);
- const next=post?'postReceipt':!registered?'entry':metaNow?.quizPin&&!late&&!pending?'quiz':frozen?'receipt':sessionOpen?'writing':awaitClock?'waiting':'paused';
+ const post=!!(quizFinal&&extraNow?.stage==='after'&&frozen&&!showSummary);
+ const next=post?'postReceipt':!registered?'entry':metaNow?.quizPin&&!late&&!pending?'quiz':frozen?'receipt':sessionOpen?(draftLocked?'recovering':'writing'):awaitClock?'waiting':'paused';
  const end=late?extraNow.until:metaNow?.deadline;
  const left=next==='writing'&&end?(late?'Ek teslim · ':'Kalan süre · ')+countdown(end-nowLocal()):'';
  if(confirmBox.open){if(next!=='writing'||!online||!canSubmit())dismissReview();else if(left!==clockText)put('reviewTime',left)}
  if(left!==clockText){clockText=left;put('leftTime',left);$('#leftTime').hidden=!left}
  if(next===lastFlow){if(next==='entry'&&entryOpen!==!$('#rosterGate').hidden)lastFlow='';else return}
  const last=lastFlow;lastFlow=next;
+ if(next!=='quiz'&&next!=='entry')startStudentChat();
  if(last==='writing'&&!frozen){clearTimeout(saveT);persist();$('#ack').checked=false}
  const writing=next==='writing';
+ if(frozen||next==='quiz'){
+   $('#draftRetry').hidden=$('#draftAlert').hidden=$('#draftNote').hidden=$('#syncWarn').hidden=true;
+ }else if(writing||next==='recovering'){
+   $('#draftAlert').hidden=!$('#draftAlert').textContent;
+   $('#draftNote').hidden=!$('#draftNote').textContent;
+   $('#draftRetry').hidden=staleDraft||!(draftLocked||!cloudOK);
+ }
  $('#work').hidden=$('nav').hidden=$('#steps').hidden=!writing;
- $('#receipt').hidden=deliveryIssue||(next!=='receipt'&&next!=='postReceipt');
- $('#deliveryIssue').hidden=!deliveryIssue||next!=='receipt';
+ $('#receipt').hidden=next!=='receipt'&&next!=='postReceipt';
+ $('#deliveryIssue').hidden=!deliveryIssue||(next!=='receipt'&&next!=='postReceipt');
  $('#backQuiz').hidden=!post;
  if(post)put('sentHint','Ek tesliminiz kaydedildi. Test ekranına dönebilirsiniz.');
  $('#pauseReport').hidden=next!=='paused';
@@ -1390,11 +1744,14 @@ function reportContent(raw){
  delete draft.step;delete draft.gi;
  return JSON.stringify(draft);
 }
-function localReportDiffers(body){
+function compareDraft(body){
  try{
   const raw=localStorage.getItem(KEY);
-  return raw!==null&&reportContent(raw)!==reportContent(body);
- }catch{return true}
+  if(raw===null)return 'none';
+  const d=MintoReport.restore(raw);
+  if(d.no!==registered.no||d.ad!==registered.name)return 'unknown';
+  return reportContent(raw)===reportContent(body)?'same':'different';
+ }catch{return 'unknown'}
 }
 function clearMatchingDraft(body){
  if(tabEnded||staleDraft)return;
@@ -1409,28 +1766,33 @@ function receipt(record,expectedBody=null){
  if(done.no!==registered.no||done.ad!==registered.name||
    (!DEMO&&(record.studentNo!==registered.no||record.fullName!==registered.name)))throw Error('Teslim sahibi doğrulanamadı.');
  clearTimeout(saveT);
- // Önceki başarılı yazma, farklı bir son gönderimin onayı sayılamaz.
- if((expectedBody!==null&&record.body!==expectedBody)||(expectedBody===null&&localReportDiffers(record.body))){
-   deliveryIssue=true;frozen=true;
-   $('#work').hidden=$('nav').hidden=$('#steps').hidden=$('#lobby').hidden=$('#receipt').hidden=true;
-   status('Son taslağın teslimi doğrulanamadı.',true);
-   put('deliveryIssue','Bu oturumda daha önce kaydedilmiş bir rapor var. Son taslağınız için teslim onayı alınamadı. Taslak silinmedi. Bu sekmeyi açık tutup gözetmene bildirin.');
-   $('#deliveryIssue').hidden=false;
-   window.scrollTo(0,0);syncFlow();return
+ // Teslim kaydı doğrulandı. Yerel metni ayrıca karşılaştır, uyumsuzsa silme.
+ const mismatch=expectedBody!==null&&record.body!==expectedBody;
+ const comparison=compareDraft(record.body);
+ deliveryIssue=!!(mismatch||comparison==='different'||comparison==='unknown');
+ frozen=true;
+ if(!deliveryIssue&&comparison==='same')clearMatchingDraft(record.body);
+ S=done;
+ const note=mismatch?'Son gönderdiğiniz metin, sistemde kayıtlı rapordan farklı. Son gönderim doğrulanmadı.':
+  comparison==='different'?'Bu cihazdaki taslak ile teslim edilen raporun metni farklı. Cihazdaki taslağı koruduk.':
+  comparison==='unknown'?'Bu cihazdaki taslağı kayıtlı raporla karşılaştıramadık.':'';
+ put('deliveryIssue',note?note+' Değerlendirmeye sistemdeki rapor alınır. Sayfayı kapatmadan gözetmene bildirin.':'');
+ $('#deliveryIssue').hidden=!deliveryIssue;
+ for(const id of ['draftAlert','draftRetry','draftNote','syncWarn']){
+  const n=document.getElementById(id);if(n)n.hidden=true
  }
- frozen=true;clearMatchingDraft(record.body);S=done;
  $('#work').hidden=$('nav').hidden=$('#steps').hidden=true;
  $('#work').inert=false;$('#lobby').hidden=true;$('#receipt').hidden=false;
  $('#sentHint').hidden=false;
- put('received',DEMO?'Prova tamamlandı':'Raporunuz teslim edildi');
- status(VAKA.name+'   /   '+(room||'Minto karar raporu'));
+ put('received',DEMO?'Prova tamamlandı':deliveryIssue?'Sistemde kayıtlı bir raporunuz var':'Raporunuz teslim edildi');
+ status(deliveryIssue?'Kayıtlı teslim bulundu. Aşağıdaki bilgileri kontrol edin.':VAKA.name+'   /   '+(room||'Minto karar raporu'));
  put('proof',(DEMO?'Gerçek teslim yapılmadı. ':'')+'Kayıt zamanı '+new Date(record.submitted).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})+' · '+wcount()+' kelime · '+MintoReport.review(done).label+' · Öğrenci no …'+S.no.trim().slice(-4));
  $('#leave').onclick=async()=>{
    if(!confirm('Bu cihazdan çıkınca aynı oturumdaki raporunuza tekrar ulaşamayabilirsiniz. Çıkmak istiyor musunuz?'))return;
    try{
-     await remote.logout();
+     resumeNotice.clear();document.getElementById('gmAc')?.remove();await remote.logout();
      S=clone(DEF);
-     $('#receipt').hidden=true;$('#work').replaceChildren();
+     $('#receipt').hidden=true;$('#deliveryIssue').hidden=true;$('#work').replaceChildren();
      put('proof','');status('Bu cihazdan çıkış yaptınız. Raporunuz teslim edildi.');
    }catch{toast('Çıkış yapılamadı. Yeniden deneyin.')}
  };
@@ -1439,7 +1801,7 @@ function receipt(record,expectedBody=null){
 const confirmBox=$('#incompleteDialog'),confirmCheck=$('#confirmIncomplete'),asIs=$('#submitAsIs');
 let reviewSnapshot=null;
 function canSubmit(){
- return !tabEnded&&!staleDraft&&registered&&S.no===registered.no&&S.ad===registered.name&&examNotice?.read&&examNotice.rules&&!pending&&!frozen&&remote&&online&&lastFlow==='writing'&&(normalTime()||lateTime())&&$('#ack').checked;
+ return draftReady&&!draftLocked&&!tabEnded&&!staleDraft&&registered&&S.no===registered.no&&S.ad===registered.name&&examNotice?.read&&examNotice.rules&&!pending&&!frozen&&remote&&online&&lastFlow==='writing'&&(normalTime()||lateTime())&&$('#ack').checked;
 }
 function dismissReview(){
  reviewSnapshot=null;confirmCheck.checked=false;asIs.disabled=true;
@@ -1495,8 +1857,8 @@ async function submitReport(override){
    refresh();syncFlow();MintoFocus.sync()
  }
 }
-window.addEventListener('beforeunload',e=>{if(pending&&!frozen){e.preventDefault();e.returnValue=''}});
-async function start(){
+window.addEventListener('beforeunload',e=>{if((pending||(failed&&cloudUnsaved))&&!frozen){e.preventDefault();e.returnValue=''}});
+async function start(resume=null){
  if(!examNotice?.read||!examNotice.rules)return;
  populate();
  if(caseMissing||typeof session!=='string'||!/^[A-Za-z0-9_-]{20}$/.test(session)||(!DEMO&&location.protocol!=='https:')){
@@ -1514,8 +1876,12 @@ async function start(){
     put('wait','İlk sekmeden devam edin. O sekmeyi kapattıysanız yeniden deneyin.');
     return
   }
-  const prev=await remote.previous();
   const remembered=await remote.identity();
+  if(resume&&!await resumeNotice.confirm(resume,remembered)){
+    clearTimeout(warn);resumeNotice.clear();location.reload();return
+  }
+  if(tabEnded||window.p4Ended)return;
+  const prev=await remote.previous();
   if(remembered?.no&&remembered?.name)registered=Object.freeze({no:remembered.no,name:remembered.name});
   if(prev&&!registered){
     clearTimeout(warn);
@@ -1523,29 +1889,14 @@ async function start(){
     put('wait','Bu tarayıcıda önceki sürüme ait bir rapor var. Kaydınız korunuyor. Devam etmeden önce gözetmene başvurun.');
     return
   }
-  if(prev){clearTimeout(warn);receipt(prev)}
+  if(prev){clearTimeout(warn);receipt(prev);await resumeNotice.remember(registered)}
   const entry=$('#rosterGate');
   acceptPerson=async function(person){
    if(frozen)throw Error('Rapor teslim edildi.');
-   try{
-    const cloud=await remote.p4?.restore();
-    let raw=localStorage.getItem(KEY);
-    if(cloud&&(raw===null||cloud.other)){
-     const d=MintoReport.restore(cloud.body);
-     if(d.no!==person.no||d.ad!==person.name)throw Error('Kaydedilmiş taslak farklı.');
-     raw=cloud.body;localStorage.setItem(KEY,raw);
-    }
-    draftBase=raw;
-    if(raw!==null){
-     const draft=MintoReport.restore(raw);
-     if((!draft.no||draft.no===person.no)&&(!draft.ad||draft.ad===person.name))S=draft;
-     else throw Error('Taslak farklı bir kayda ait.');
-    }
-    draftReady=true;
-   }catch{
-    draftReady=false;
-    put('store','Eski taslak korunuyor. Yeni metin bu sekmede kalır. Otomatik kaydı açmak için önce mevcut taslağı kontrol edin.');
-   }
+   await recoverDraft(person);
+   if(tabEnded||window.p4Ended)return;
+   await resumeNotice.remember(person);
+   if(tabEnded||window.p4Ended)return;
    registered=Object.freeze({...person});S.ad=registered.name;S.no=registered.no;
    document.querySelectorAll('[data-f]').forEach(el=>el.value=S[el.dataset.f]||'');
    entry.hidden=true;entry.replaceChildren();
@@ -1571,14 +1922,18 @@ async function start(){
     clearTimeout(warn);problem('Rapor bağlantısı doğrulanamadı. Sorun sürerse öğretim elemanınıza bildirin.');
  }
 }
-window.setupExamNotice(confirmed=>{
+function openReport(confirmed,resume=null){
  if(examNotice||!confirmed.read||!confirmed.rules)return;
- examNotice=confirmed;
+ examNotice=Object.freeze({...confirmed});
+ $('#examNotice').hidden=true;
  $('#lobby').hidden=false;
  $('#status').hidden=false;
- $('#status').focus({preventScroll:true});
- start();
-});
+ if(!resume)$('#status').focus({preventScroll:true});
+ start(resume);
+}
+const reloadNotice=resumeNotice.read();
+if(reloadNotice)openReport(reloadNotice.notice,reloadNotice);
+else window.setupExamNotice(openReport);
 
 
 </script>
