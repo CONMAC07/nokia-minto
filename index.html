@@ -922,7 +922,6 @@ const MintoNet=(()=>{
  const mp4Id='AGZjUdrLPtmnyn1U4HXv';
  let libraries;
  function sdk(){
-  throw Error('Yalnızca yerel deneme ortamında kullanılabilir.');
    return libraries??=Promise.all([
      import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),
      import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js'),
