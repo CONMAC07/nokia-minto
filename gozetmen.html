@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- Nokia V6.3 -->
+<!-- Nokia V6.6 -->
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#123749">
-<title>Gözetmen · Nokia · Minto raporu</title>
+<title>Gözetmen · Nokia Final Sınavı</title>
 <style>
 :root{color-scheme:light;--ink:#102f40;--main:#00675d;--deep:#123749;--mint:#d8f4ea;--pale:#eff5f6;--line:#d4e1e5;--sub:#496372;--warn:#8d4320;--white:#fff;--soft:#f5f8f9;--red:#97332a;--gap:clamp(14px,2.2vw,24px)}
 *{box-sizing:border-box}html{background:#f0f5f6;-webkit-text-size-adjust:100%}
@@ -53,7 +53,7 @@ summary{font-weight:670;font-size:16px;padding:6px 0}details>summary+*{margin-to
 #n62Alert ul{margin:0;padding:0;list-style:none;font-weight:700;max-height:clamp(48px,17vh,172px);overflow:auto;overscroll-behavior:contain}
 #n62Alert li+li{border-top:1px solid #ebcec5;margin-top:3px;padding-top:3px}
 #n62Alert p{font-size:14px}
-#n62Only h2{font-size:19px}
+#connectionProblem.complete{background:var(--mint);color:#065845}
 </style>
 </head>
 <body>
@@ -71,11 +71,7 @@ summary{font-weight:670;font-size:16px;padding:6px 0}details>summary+*{margin-to
   <section id="n62Alert" class="card stack short" role="alert" aria-atomic="true" hidden>
     <h2 id="n62Title"></h2>
     <ul id="n62Names"></ul>
-    <p>Durumu kontrol edin ve öğretim elemanına bildirin.</p>
-  </section>
-  <section id="n62Only" class="card stack short" hidden>
-    <h2>Test · Kilit takibi</h2>
-    <p id="n62OnlyText"></p>
+    <p>Öğrenciyi dinleyin ve öğretim elemanına haber verin. Ayrılma kaydı kesintinin nedenini göstermez. Kilitliyken süre işlemeye devam edebilir.</p>
   </section>
   <div id="messageOptions" class="card stack short">
    <div class="row spread"><h2>Mesajlaşma</h2><span class="pill" id="staffState"></span></div>
@@ -141,72 +137,99 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
   if((await D.get(permit)).val()!==true)throw Error('permission_denied');
   window.dersClaimed?.();
   const data={people:{},inbox:{},all:{},read:{},mode:'off',locks:{},quiz:false},live={online:false,failed:false};
-  const off=[],chatOff=[],pinRef=D.ref(db,'minto/nokia/'+sid+'/meta/quizPin');
-  let primed=false;
-  const detachChat=()=>{while(chatOff.length)chatOff.pop()()};
-  const detach=()=>{detachChat();while(off.length)off.pop()()};
+  const off=[],pinRef=D.ref(db,'minto/nokia/'+sid+'/meta/quizPin');
+  let primed=false,watchPin='';
+  const detach=()=>{while(off.length)off.pop()()};
   const sync=()=>{if(primed&&!live.failed)window.dersYenile?.()};
-  function quizOnly(){
-    if(data.quiz)return;
-    data.quiz=true;queueMicrotask(()=>{if(primed)detachChat()});data.inbox={};data.all={};data.read={};data.mode='off';sync()
+  function shut(completed=false,pending=false){
+   if(live.failed)return;
+   live.failed=true;
+   data.inbox={};data.all={};data.read={};data.people={};data.locks={};data.mode='off';
+   detach();init=null;chan=null;window.dersKapat?.(completed,pending);
+  }
+  const endValue=(k,v)=>k==='phase'?v==='end':v!=null;
+  const testRef=k=>D.ref(db,'jcp/'+watchPin+'/state/'+k);
+  // Yalnız aşama bilgisi izlenir. Soru ve seçenekler gözetmene aktarılmaz.
+  function watchQuiz(pin){
+   if(!/^\d{4}$/.test(pin)||watchPin&&watchPin!==pin){shut();return}
+   if(watchPin)return;
+   watchPin=pin;data.quiz=true;
+   for(const k of ['source','nokiaFinal','phase','lock','final']){
+    off.push(D.onValue(testRef(k),s=>{
+     if(live.failed)return;
+     const v=s.val();
+     if(k==='source'){if(v!==sid)shut();return}
+     if(k==='nokiaFinal'){if(v!==true)shut();return}
+     if(endValue(k,v))shut(true);
+    },()=>shut()));
+   }
+  }
+  // İzin kapanınca özel verileri hemen temizle. Eski aşama önbelleğini
+  // kullanmamak için dinleyicileri kaldırdıktan sonra yalnız kapanışı doğrula.
+  let closing=null;
+  function deniedExit(){
+   if(!closing)closing=(async()=>{
+    if(live.failed)return;
+    if(!watchPin)return shut();
+    shut(false,true);
+    const verifyEnd=async()=>{
+     for(const ms of [0,160,430,850]){
+      await new Promise(resolve=>setTimeout(resolve,ms));
+      try{
+       const [source,nokia,phase,lock,final]=await Promise.all(
+         ['source','nokiaFinal','phase','lock','final'].map(k=>D.get(testRef(k))));
+       if(source.val()!==sid||nokia.val()!==true)return false;
+       if(phase.val()==='end'||lock.exists()||final.exists())return true;
+      }catch{}
+     }
+     return false;
+    };
+    const done=await Promise.race([verifyEnd(),new Promise(resolve=>setTimeout(()=>resolve(false),2600))]);
+    window.dersKapat?.(done);
+   })();
+   return closing;
   }
   off.push(D.onValue(D.ref(db,'.info/connected'),x=>{
    live.online=!!x.val();
    if(primed)window.dersBaglanti?.(live.online)
   }));
-  function observe(key,path,chat=false){
+  function observe(key,path){
    return new Promise((done,fail)=>{
-    const reject=e=>{
-      fail(e);
-      if(live.failed)return;
-      live.failed=true;
-      if(primed){
-        detach();init=null;chan=null;
-        if(denied(e))window.dersKapat?.();else window.dersBaglanti?.(false)
+    const reject=async e=>{
+      if(!live.failed){
+       if(denied(e))await deniedExit();
+       else {
+        live.failed=true;detach();init=null;chan=null;
+        if(primed)window.dersBaglanti?.(false)
+       }
       }
+      fail(e)
     };
-    (chat?chatOff:off).push(D.onValue(path,s=>{
-      if(live.failed)return;
+    off.push(D.onValue(path,s=>{
+      if(live.failed){fail(Error('permission_denied'));return}
       const v=s.val();
       if(key==='permit'){if(v!==true){reject(Error('permission_denied'));return}}
-      else if(key==='quiz'){if(v)quizOnly()}
-      else if(!chat||!data.quiz)data[key]=v??(key==='mode'?'off':{});
+      else if(key==='quiz'){if(v)watchQuiz(v)}
+      else data[key]=v??(key==='mode'?'off':{});
       done();sync()
-    },async e=>{
-      // Testte mesaj izni kapanır. Yalnız etkin gözetmen kilitleri izlemeye devam eder.
-      if(chat&&denied(e)){
-        // Kurallar önce mesaj iznini sonlandırabilir. Oturum aşamasını bağımsız dinle.
-        data.inbox={};data.all={};data.read={};data.mode='off';
-        sync();
-        for(const ms of [0,120,380,800,1300]){
-          if(ms)await new Promise(r=>setTimeout(r,ms));
-          if(live.failed){fail(e);return}
-          if(data.quiz){done();return}
-          try{
-            if((await D.get(pinRef)).val()){quizOnly();done();return}
-          }catch{}
-        }
-      }
-      reject(e)
-    }))
+    },reject))
    })
   }
   try{
     await Promise.all([observe('permit',permit),observe('quiz',pinRef),observe('people',ref('people')),observe('locks',D.ref(db,'nokiaOdak/'+sid))]);
-    if(!data.quiz)await Promise.all(['mode','inbox','all','read'].map(k=>observe(k,ref(k),true)));
+    if(live.failed)throw Error('permission_denied');
+    await Promise.all(['mode','inbox','all','read'].map(k=>observe(k,ref(k))));
     if(live.failed)throw Error('permission_denied');
   }catch(e){detach();throw e}
-  primed=true;if(data.quiz)detachChat();
+  primed=true;
   let checked=performance.now(),pending=null;
   async function verify(force){
    if(!force&&performance.now()-checked<3200)return;
    if(!pending)pending=D.get(permit).then(snapshot=>{
     if(snapshot.val()!==true)throw Error('permission_denied');
     checked=performance.now();
-   }).catch(e=>{
-    if(denied(e)){
-     live.failed=true;detach();init=null;chan=null;window.dersKapat?.();
-    }
+   }).catch(async e=>{
+    if(denied(e))await deniedExit();
     throw e
    }).finally(()=>{pending=null});
    await pending
@@ -219,7 +242,6 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
   if(live.failed||!live.online)throw Error();
   await verify(!!x.verify);
   if(live.failed||!live.online)throw Error();
-  if(c.quiz&&x.action!=='status')throw Error();
   const roster=Object.entries(c.people),slot=String(x.slot||''),uid=roster.find(([u,n])=>n===slot)?.[0];
   const messages=()=>{
    const all=Object.entries(c.all).map(([id,v])=>({...v,id,slot:'all',seen:Object.values(c.read).filter(row=>row?.[id]===true).length,total:roster.length}));
@@ -240,7 +262,7 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
    if(Object.keys(a).length)await D.update(ref('inbox'),a);
   }else if(x.action!=='status')throw Error();
   const locks=Object.entries(c.locks).filter(([,v])=>v?.locked===true).sort(([,a],[,b])=>b.at-a.at).map(([u])=>c.people[u]||'Katılımcı bilgisi bekleniyor');
-  return {ok:true,role:'staff',open:!c.quiz,quiz:c.quiz,locks,mode:c.mode,people:roster.map(([u,slot])=>({slot,uid:u})).sort((a,b)=>a.slot.localeCompare(b.slot,'tr')),messages:messages()};
+  return {ok:true,role:'staff',open:true,quiz:c.quiz,locks,mode:c.mode,people:roster.map(([u,slot])=>({slot,uid:u})).sort((a,b)=>a.slot.localeCompare(b.slot,'tr')),messages:messages()};
  }
  window.sinifFetch=async (url,opts)=>{
   if(url!=='/api/panel')throw Error();
@@ -284,6 +306,7 @@ let ended=false,state=null,net=false,saving=false,reading=null,stamp=0,toastTime
 const stamps={};
 function once(name,value,draw){const test=JSON.stringify(value);if(stamps[name]===test)return;draw();stamps[name]=test}
 function info(msg,bad=false){
+ if(ended)return;
  clearTimeout(toastTime);
  const n=$('notice');n.hidden=false;n.textContent=msg;n.classList.toggle('bad',bad);toastTime=setTimeout(()=>{n.hidden=true},bad?7000:3600)
 }
@@ -312,23 +335,14 @@ function renderLocks(v){
    $('n62Names').replaceChildren(...names.map(x=>node('li','',x)));
    $('n62Alert').hidden=!names.length;
    text('n62Title',names.length+' öğrencinin sınavı kilitlendi');
-   $('n62Only').hidden=!v.quiz;
-   text('n62OnlyText',names.length?'Kilitli öğrencileri öğretim elemanına bildirin.':'Şu anda kilitli öğrenci yok.');
-   if(v.quiz){
-     chat='';restored=true;waiting.clear();drafts.clear();below.clear();
-     $('messageOptions').hidden=$('inbox').hidden=$('conversation').hidden=true;
-     $('msgText').value='';
-     for(const id of ['chatLog','threads','partner','chatTitle','newCount','notice'])$(id).replaceChildren();
-     $('notice').hidden=true;
-     try{sessionStorage.removeItem(activeKey)}catch{}
-     text('foot','Test sırasında mesajlaşma kapalıdır. Kilidi yalnız öğretim elemanı açabilir.')
-   }
+   text('roleLabel',v.quiz?'Nokia · Test':'Nokia · Minto raporu');
+   text('foot',v.quiz?'Mesajlaşma sırasında soru süresi işlemeye devam eder.':'Mesajlaşma çoktan seçmeli testte de devam eder.');
  });
 }
 
 function render(v){
  if(ended||document.hidden)return;
- state=v;stamp=performance.now();showNet(true);renderLocks(v);if(v.quiz)return;
+ state=v;stamp=performance.now();showNet(true);renderLocks(v);
  if(!restored){
   restored=true;
   let saved='';try{saved=sessionStorage.getItem(activeKey)||''}catch{}
@@ -345,12 +359,12 @@ async function refresh(verify=false){
  $('refresh').disabled=true;
  reading=(async()=>{
   try{const v=await api('status',{verify:!!verify});if(!saving)render(v)}
-  catch(e){if(e.invalid)window.dersKapat();else if(!saving)showNet(false,e.handled?e.message:'')}
+  catch(e){if(e.invalid&&!ended)window.dersKapat();else if(!saving)showNet(false,e.handled?e.message:'')}
   finally{reading=null;$('refresh').disabled=ended}
  })();return reading
 }
 async function change(action,payload={},msg=''){
- if(!net||saving)return false;
+ if(ended||!net||saving)return false;
  saving=true;chatEnabled();
  try{
   if(reading)await reading;
@@ -427,14 +441,14 @@ function messages(){
    if(fromStudent(m)&&!m.seen)line.dataset.unread='1';else delete line.dataset.unread;
    rendered.push(line)
   }
-  if(!items.length)rendered.push(node('p','empty',full?'Duyurular, test başlayana kadar bu oturumdaki öğrencilere ulaşır.':'Henüz yazışma yok.'));
+  if(!items.length)rendered.push(node('p','empty',full?'Duyurular bu oturumdaki tüm öğrencilere gönderilir.':'Henüz yazışma yok.'));
   for(let i=0;i<rendered.length;i++)if(log.children[i]!==rendered[i])log.insertBefore(rendered[i],log.children[i]||null);
   while(log.children.length>rendered.length)log.lastElementChild.remove();
   if(follow)toLatest();else{log.scrollTop=pos;updateJump()}
  })
 }
 function renderStaff(){
- if(state?.quiz)return;
+ if(ended||!net||!state||document.hidden)return;
  $('staff').hidden=false;
  text('staffState',state.open?'Oturum açık':'Oturum kapalı');$('staffState').className=state.open?'pill on':'pill pause';
  text('msgHint',state.mode==='off'?'Yeni mesajlar kapalı.':state.mode==='announce'?'Yalnız sınıf duyuruları açık.':'Mesaj iki saniye görünürse okundu sayılır. Yanıt vermeniz gerekmez.');
@@ -490,7 +504,7 @@ function watch(){
 }
 function staffInit(){
  document.body.className='proctor';
- text('roleLabel','Nokia · Minto raporu');text('roleTitle','Gözetmen');document.title='Gözetmen · Nokia · Minto raporu';
+ text('roleLabel','Nokia · Minto raporu');text('roleTitle','Gözetmen');document.title='Gözetmen · Nokia Final Sınavı';
  for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{if(state.mode!==b.dataset.mode)change('mode',{mode:b.dataset.mode})};
  $('private').onclick=()=>{$('picker').hidden=!$('picker').hidden;$('partner').value='';if(!$('picker').hidden)$('partner').focus()};
  $('partner').onchange=e=>{if(e.target.value)enter(e.target.value)};
@@ -521,20 +535,28 @@ function staffInit(){
  };
  $('chatLog').onscroll=()=>{updateJump();watch()};
  window.addEventListener('blur',()=>waiting.clear());
- setInterval(watch,220);text('foot','Mesajlaşma test başladığında sona erer.')
+ setInterval(watch,220);text('foot','Mesajlaşma çoktan seçmeli testte de devam eder.')
 }
 staffInit();
 window.dersYenile=()=>{if(!saving&&!reading&&!document.hidden)refresh()};
-window.dersBaglanti=online=>{if(ended)return;if(online)refresh(true);else{waiting.clear();showNet(false,'Bağlantı kesildi. Yeniden bağlanınca konuşma otomatik güncellenir.')}};
-window.dersKapat=()=>{
- if(ended)return;
+window.dersBaglanti=online=>{if(ended)return;if(online)refresh(true);else{waiting.clear();showNet(false,'Bağlantı kesildi. Sekmeyi açık tutun. Bağlantı gelince konuşmayı kontrol edin. Acil durumda salondaki öğretim elemanına haber verin.')}};
+window.dersKapat=(completed=false,pending=false)=>{
+ if(ended&&$('net').textContent!=='Kapanıyor')return;
  ended=true;state=null;net=false;waiting.clear();drafts.clear();below.clear();
  token='';try{sessionStorage.removeItem(key);sessionStorage.removeItem(activeKey)}catch{}
  clearTimeout(toastTime);$('notice').hidden=true;chat='';
- for(const id of ['chatLog','threads','partner','chatTitle','checkedAt','foot','notice','newCount','n62Names','n62OnlyText','n62Title'])$(id).replaceChildren();
+ for(const id of ['chatLog','threads','partner','chatTitle','checkedAt','foot','notice','newCount','n62Names','n62Title'])$(id).replaceChildren();
  $('msgText').value='';$('staff').hidden=true;$('refresh').disabled=true;
- $('connectionProblem').hidden=false;$('connectionProblem').textContent='Gözetmen erişimi sona erdi veya kodun süresi doldu. Rapor aşaması sürüyorsa öğretim panelinden yeni bir özel QR kodu alın.';
- text('net','Kapalı');$('net').classList.remove('online');window.dersYenile=null;
+ const notice=$('connectionProblem');
+ if(pending){
+   notice.hidden=true;
+   text('net','Kapanıyor');$('net').classList.remove('online');window.dersYenile=null;
+   return;
+ }
+ notice.hidden=false;notice.classList.toggle('complete',completed);
+ notice.setAttribute('role',completed?'status':'alert');
+ notice.textContent=completed?'Test tamamlandı. Mesajlaşma kapandı.':'Gözetmen erişimi sona erdi veya kodun süresi doldu. Sınav sürüyorsa öğretim elemanından yeni bir özel QR kodu alın.';
+ text('net',completed?'Tamamlandı':'Kapalı');$('net').classList.remove('online');window.dersYenile=null;
 };
 $('refresh').onclick=refresh;
 document.addEventListener('visibilitychange',()=>{waiting.clear();$('staff').hidden=true;if(!document.hidden)refresh(true)});
