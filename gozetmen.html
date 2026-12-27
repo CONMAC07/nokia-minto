@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Nokia V6.6 -->
+<!-- Nokia V6.7 -->
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#123749">
@@ -61,7 +61,7 @@ summary{font-weight:670;font-size:16px;padding:6px 0}details>summary+*{margin-to
  <div class="wrap row spread">
  <div class="mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3h20v17H13l-6 5v-5H4zM9 14v-3m5 3V8m5 6v-1"/></svg></div>
  <div class="headtitle"><div class="eyebrow" id="roleLabel">Nokia · Minto raporu</div><h1 id="roleTitle">Gözetmen</h1></div>
- <div class="net"><span id="net">Bağlanıyor</span><time id="checkedAt" aria-label="Son kontrol"></time></div>
+ <div class="net"><span id="net" role="status">Bağlanıyor</span><time id="checkedAt" aria-label="Son kontrol"></time></div>
  <button id="refresh" aria-label="Bağlantıyı yenile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M4 20v-6h6M20 10A8.2 8.2 0 0 0 5 7M4 14a8.2 8.2 0 0 0 15 3"/></svg><span>Yenile</span></button>
  </div>
 </header>
@@ -94,7 +94,7 @@ summary{font-weight:670;font-size:16px;padding:6px 0}details>summary+*{margin-to
    <p id="chatHint" class="muted" role="status" hidden></p>
    <form id="compose" class="stack short">
     <label id="writeLabel" for="msgText"></label>
-    <textarea id="msgText" rows="2" maxlength="240" required></textarea>
+    <textarea id="msgText" aria-describedby="charCount" rows="2" maxlength="240" required></textarea>
     <div class="row short" id="suggest"><button class="subtle" type="button">Yanınıza geliyorum.</button><button class="subtle" type="button">Lütfen sayfayı açık tutun.</button></div>
     <div class="row spread"><small id="charCount">0 / 240</small><button class="main" id="sendMsg">Gönder</button></div>
    </form>
@@ -119,6 +119,17 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
 (() => {
  const sid=location.hash.slice(1).split('.')[0];
  let init=null,chan=null;
+ // Her oturumda her kimlik için farklı bir yerel konuşma anahtarı kullan.
+ // Aynı maskeli ad veya devredilmiş telefon, eski taslağı devralmamalı.
+ const slots=new Map();
+ function address(uid,name){
+  const old=slots.get(uid);
+  if(old?.name===name)return old.key;
+  const n=++address.count;
+  const key='k'+n;
+  slots.set(uid,{name,key,n});return key
+ }
+ address.count=0;
  const valid=/^[A-Za-z0-9_-]{20}$/.test(sid);
  async function start(claim){
   if(!valid)throw Error();
@@ -242,14 +253,24 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
   if(live.failed||!live.online)throw Error();
   await verify(!!x.verify);
   if(live.failed||!live.online)throw Error();
-  const roster=Object.entries(c.people),slot=String(x.slot||''),uid=roster.find(([u,n])=>n===slot)?.[0];
+  const roster=Object.entries(c.people),slot=String(x.slot||'');
+  for(const u of slots.keys())if(!Object.hasOwn(c.people,u))slots.delete(u);
+  const people=roster.map(([u,name])=>{
+   const slot=address(u,name);
+   const duplicate=roster.some(([other,label])=>u!==other&&name===label);
+   return {uid:u,slot,label:duplicate?name+' · Kişi '+slots.get(u).n:name};
+  }).sort((a,b)=>a.label.localeCompare(b.label,'tr'));
+  const uid=people.find(p=>p.slot===slot)?.uid;
+  if(['send','seen','clear'].includes(x.action)&&slot!=='all'&&!(x.action==='clear'&&slot==='*')&&!uid)throw Error('Katılımcı değişti');
+  if(live.failed||!live.online)throw Error();
   const messages=()=>{
    const all=Object.entries(c.all).map(([id,v])=>({...v,id,slot:'all',seen:Object.values(c.read).filter(row=>row?.[id]===true).length,total:roster.length}));
-   for(const [user,no] of roster)for(const [id,v] of Object.entries(c.inbox[user]||{}))all.push({...v,id,slot:no});
+   for(const [user,no] of roster)for(const [id,v] of Object.entries(c.inbox[user]||{}))all.push({...v,id,slot:address(user,no)});
    return all;
   };
   if(x.action==='send'){
    if(slot!=='all'&&!uid)throw Error();
+   if(typeof x.text!=='string'||!x.text.trim()||x.text.length>240)throw Error();
    const all=slot==='all';
    await D.set(D.push(ref(all?'all':'inbox/'+uid)),{from:all?'all':'staff',text:x.text,at:D.serverTimestamp()})
   }else if(x.action==='clear'){
@@ -261,8 +282,8 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
    for(const [u] of roster)for(const [k,v] of Object.entries(c.inbox[u]||{}))if(uid===u&&x.ids.includes(k)&&v.from==='student'&&!v.seen)a[u+'/'+k+'/seen']=true;
    if(Object.keys(a).length)await D.update(ref('inbox'),a);
   }else if(x.action!=='status')throw Error();
-  const locks=Object.entries(c.locks).filter(([,v])=>v?.locked===true).sort(([,a],[,b])=>b.at-a.at).map(([u])=>c.people[u]||'Katılımcı bilgisi bekleniyor');
-  return {ok:true,role:'staff',open:true,quiz:c.quiz,locks,mode:c.mode,people:roster.map(([u,slot])=>({slot,uid:u})).sort((a,b)=>a.slot.localeCompare(b.slot,'tr')),messages:messages()};
+  const locks=Object.entries(c.locks).filter(([,v])=>v?.locked===true).sort(([,a],[,b])=>b.at-a.at).map(([u])=>people.find(p=>p.uid===u)?.label||'Katılımcı bilgisi bekleniyor');
+  return {ok:true,role:'staff',open:true,quiz:c.quiz,locks,mode:c.mode,people,messages:messages()};
  }
  window.sinifFetch=async (url,opts)=>{
   if(url!=='/api/panel')throw Error();
@@ -331,18 +352,27 @@ async function api(action,data={}){
 }
 function renderLocks(v){
  const names=v.locks||[];
- once('n62Locks',[names,!!v.quiz],()=>{
+ once('n62Phase',!!v.quiz,()=>{
+   text('roleLabel',v.quiz?'Nokia · Test':'Nokia · Minto raporu');
+   text('foot',v.quiz?'Mesajlaşma sırasında soru süresi işlemeye devam eder.':'Mesajlaşma çoktan seçmeli testte de devam eder.');
+ });
+ once('n62Locks',names,()=>{
    $('n62Names').replaceChildren(...names.map(x=>node('li','',x)));
    $('n62Alert').hidden=!names.length;
    text('n62Title',names.length+' öğrencinin sınavı kilitlendi');
-   text('roleLabel',v.quiz?'Nokia · Test':'Nokia · Minto raporu');
-   text('foot',v.quiz?'Mesajlaşma sırasında soru süresi işlemeye devam eder.':'Mesajlaşma çoktan seçmeli testte de devam eder.');
  });
 }
 
 function render(v){
  if(ended||document.hidden)return;
- state=v;stamp=performance.now();showNet(true);renderLocks(v);
+ state=v;stamp=performance.now();
+ const validSlots=new Set(['all',...v.people.map(p=>p.slot)]);
+ for(const k of drafts.keys())if(!validSlots.has(k))drafts.delete(k);
+ if(chat&&!validSlots.has(chat)){
+  chat='';$('msgText').value='';$('chatLog').replaceChildren();text('chatTitle','');delete stamps.messages;
+  enter('');info('Katılımcı kaydı değişti. Güncel listeden yeniden seçin.',true)
+ }
+ showNet(true);renderLocks(v);
  if(!restored){
   restored=true;
   let saved='';try{saved=sessionStorage.getItem(activeKey)||''}catch{}
@@ -368,7 +398,8 @@ async function change(action,payload={},msg=''){
  saving=true;chatEnabled();
  try{
   if(reading)await reading;
-  const v=await api(action,payload);if(v)render(v);
+  if(ended||!net||document.hidden)return false;
+  const v=await api(action,payload);if(ended)return false;if(v)render(v);
   if(msg)info(msg);return true
  }catch(e){
   if(!e.handled||e.invalid)showNet(false,e.invalid?'Bu ekran için erişim izni yok. Yeni bağlantıyla açın.':'');
@@ -377,7 +408,7 @@ async function change(action,payload={},msg=''){
 }
 let chat='',drafts=new Map(),waiting=new Map(),seenBusy=false,restored=false;
 const fromStudent=x=>x.from==='student',isAll=x=>x.slot==='all'||x.from==='all';
-function labelFor(slot){return slot}
+function labelFor(slot){return state?.people?.find(p=>p.slot===slot)?.label||'Katılımcı'}
 function enabled(slot){
  if(!state?.open||!slot)return false;
  if(slot==='all')return state.mode!=='off'&&state.people.length>0;
@@ -454,7 +485,7 @@ function renderStaff(){
  text('msgHint',state.mode==='off'?'Yeni mesajlar kapalı.':state.mode==='announce'?'Yalnız sınıf duyuruları açık.':'Mesaj iki saniye görünürse okundu sayılır. Yanıt vermeniz gerekmez.');
  const list=state.messages,unseen=list.filter(x=>fromStudent(x)&&!x.seen).length;
  text('newCount',unseen?unseen+' okunmamış':'Yeni mesaj yok');
- once('partner',state.people.map(x=>x.slot),()=>{
+ once('partner',state.people,()=>{
   const drop=$('partner'),old=drop.value;
   drop.replaceChildren(new Option('Öğrenci seçin',''),...state.people.map(x=>new Option(labelFor(x.slot),x.slot)).sort((a,b)=>a.text.localeCompare(b.text,'tr')));
   if(state.people.some(x=>x.slot===old))drop.value=old
@@ -467,7 +498,7 @@ function renderStaff(){
     if(m.at>=g.at){g.at=m.at;g.body=m.text}
     g.n++;all.set(key,g)
   }
-  const sorted=[...all.values()].sort((a,b)=>Number(!!b.new)-Number(!!a.new)||b.at-a.at||a.slot.localeCompare(b.slot,'tr'));
+  const sorted=[...all.values()].sort((a,b)=>Number(!!b.new)-Number(!!a.new)||b.at-a.at||labelFor(a.slot).localeCompare(labelFor(b.slot),'tr'));
   const view=$('threads');view.replaceChildren();
   for(const x of sorted){
    const b=button('',()=>enter(x.slot),'thread'+(x.new?' unread':''));
@@ -563,7 +594,8 @@ document.addEventListener('visibilitychange',()=>{waiting.clear();$('staff').hid
 window.addEventListener('online',refresh);
 window.addEventListener('offline',()=>showNet(false));
 window.addEventListener('hashchange',()=>location.reload());
-window.addEventListener('pageshow',e=>{if(e.persisted)refresh(true)});
+window.addEventListener('pagehide',()=>{waiting.clear();$('staff').hidden=true});
+window.addEventListener('pageshow',e=>{if(e.persisted){$('staff').hidden=true;refresh(true)}});
 refresh();setInterval(()=>{if(!document.hidden)refresh(true)},4000);
 })();
 
