@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Nokia V6.9 -->
+<!-- Nokia V6.10 -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -809,7 +809,7 @@ window.nokiaApi=function(D,db,uid,kind,sid){
      function finish(x){if(closed)return;closed=true;clearTimeout(timer);stop();if(x)resolve(x);else reject(Error(help))}
      const timer=setTimeout(()=>finish(null),16000);
      stop=D.onValue(reply,snap=>{const a=snap.val();if(a?.key===key)finish(a)},()=>finish(null));
-     D.set(ask,{key,no,build:69,confirm:confirm===true,at:D.serverTimestamp()}).catch(()=>finish(null));
+     D.set(ask,{key,no,build:610,confirm:confirm===true,at:D.serverTimestamp()}).catch(()=>finish(null));
    });
  }};
 };
@@ -819,7 +819,7 @@ window.nokiaCheck=function(el,api,onVerified){
   css.textContent='body .nkId{background:#fff;border:1px solid #d5e3e5;border-radius:16px;max-width:560px;margin:12px auto;padding:18px;text-align:left;color:#18374f;font:16px/1.48 system-ui,sans-serif}body .nkId [hidden]{display:none!important}body .nkId h2{color:#15394f;margin:0 0 8px;font:750 23px/1.25 system-ui,sans-serif}body .nkId p{margin:6px 0 12px;font-size:15px}body .nkId label{display:block;font:650 15px/1.45 system-ui,sans-serif;margin:12px 0 4px}body .nkId input{box-sizing:border-box;width:100%;background:#fff;color:#18374f;padding:12px;border:1px solid #75929f;border-radius:10px;font:17px/1.35 system-ui,sans-serif}body .nkId input:focus{outline:3px solid #84cec5;outline-offset:2px}body .nkId button{font:700 16px/1.4 system-ui,sans-serif;cursor:pointer;width:100%;background:#006b63;padding:14px 10px;color:white;border:0;border-radius:10px;min-height:48px;margin-top:13px}body .nkId button:disabled{background:#d8e4e7;color:#375468;cursor:default}body .nkId .nkHint{padding:14px 12px;color:#075f58;background:#eaf6f3;border-left:3px solid #006d65;border-radius:4px;font-weight:700;overflow-wrap:anywhere}body .nkId .nkInfo{font-size:14px;color:#425f6d}body .nkId .nkError{color:#9f3029;font-size:15px;font-weight:600}body .nkId .nkError:empty{display:none}body .nkId .nkRetry{background:white;color:#006b63;border:1px solid #006b63}';
   document.head.append(css);
  }
- el.innerHTML='<form class="nkId" autocomplete="off" novalidate><h2>Öğrenci bilgilerinizi doğrulayın</h2><p>Numaranızı yazın. Maskeli ad ve soyadın size ait olduğunu kontrol edin.</p><p class="nkInfo">Öğrenci ekranı · V6.9</p><label for="nkNo">Öğrenci numaranız</label><input id="nkNo" aria-describedby="nkMsg nkErr" inputmode="numeric" type="text" autocomplete="off" spellcheck="false" placeholder="10 haneli numara" required><p id="nkMsg" role="status" class="nkInfo" aria-live="polite"></p><div id="nkStage" hidden><p id="nkMask" role="status" aria-live="polite" class="nkHint"></p><p class="nkInfo">Bu bilgiler size aitse giriş yapın. Size ait değilse numaranızı düzeltin.</p></div><p id="nkErr" class="nkError" role="alert"></p><button id="nkEnter" aria-describedby="nkMask" type="submit" disabled></button><button id="nkRetry" type="button" class="nkRetry" hidden>Yeniden dene</button><p class="nkInfo">Öğrenci kimliğinizi salon kontrolü için hazır bulundurun.</p></form>';
+ el.innerHTML='<form class="nkId" autocomplete="off" novalidate><h2>Öğrenci bilgilerinizi doğrulayın</h2><p>Numaranızı yazın. Maskeli ad ve soyadın size ait olduğunu kontrol edin.</p><p class="nkInfo">Öğrenci ekranı · V6.10</p><label for="nkNo">Öğrenci numaranız</label><input id="nkNo" aria-describedby="nkMsg nkErr" inputmode="numeric" type="text" autocomplete="off" spellcheck="false" placeholder="10 haneli numara" required><p id="nkMsg" role="status" class="nkInfo" aria-live="polite"></p><div id="nkStage" hidden><p id="nkMask" role="status" aria-live="polite" class="nkHint"></p><p class="nkInfo">Bu bilgiler size aitse giriş yapın. Size ait değilse numaranızı düzeltin.</p></div><p id="nkErr" class="nkError" role="alert"></p><button id="nkEnter" aria-describedby="nkMask" type="submit" disabled></button><button id="nkRetry" type="button" class="nkRetry" hidden>Yeniden dene</button><p class="nkInfo">Öğrenci kimliğinizi salon kontrolü için hazır bulundurun.</p></form>';
  const $=id=>el.querySelector('#'+id),form=el.querySelector('form'),no=$('nkNo'),msg=$('nkMsg'),mask=$('nkMask'),stage=$('nkStage'),err=$('nkErr'),go=$('nkEnter'),retry=$('nkRetry');
  let seq=0,ready='',busy=false,wait,ended=false;
  const value=()=>no.value.trim(),valid=()=>/^\d{10}$/.test(value());
@@ -1827,7 +1827,9 @@ function bindTime(){
  listen('nokiaFinalCheck/minto/'+session+'/'+uid+'/extension',v=>{extraNow=v;syncFlow()});
 }
 function flowMeta(m){
+ const priorControl=metaNow?.focusControl?.rev,priorPin=metaNow?.quizPin;
  metaNow=m;room=m?.title||'';
+ if(priorControl!==m?.focusControl?.rev||priorPin!==m?.quizPin)queueMicrotask(()=>nokiaOdak.poll());
  if(m?.quizPin&&m.quizPin!==quizKey){
    if(lastFlow==='quiz'){$('#examQuiz')?.remove();lastFlow=''}
    quizKey=m.quizPin;quizFinal=false;n69Link.quiz(false);quizStop();const boundPin=quizKey;
@@ -1859,7 +1861,7 @@ window.nokiaStudentBridge=child=>{
  if(child!==$('#examQuiz')?.contentWindow||!registered||!quizKey||!examNotice?.rules||!examNotice?.read)throw Error('Sınav oturumu açılmadı.');
  return {clockNow:nowLocal,D:remote.D,db:remote.db,uid:remote.uid,sid:session,pin:quizKey,no:registered.no,name:registered.name,notice:examNotice,ownPdf:frozen&&registered?()=>publishedReport(child):null};
 };
-// V6.9 · Bağlantı kaydı, teslim ve ekran kilidinden bağımsızdır.
+// V6.10 · Bağlantı kaydı, teslim ve ekran kilidinden bağımsızdır.
 const n69Link=(()=>{
  let up=false,seen=false,sequence=0,writing=false,logged=false,attempt=0,timer=null,prior=false;
  let quizChecked=false;
@@ -2253,7 +2255,30 @@ const nokiaOdak=(()=>{
     if(lastFlow==='quiz'&&!quizFinal&&!frame?.done)return 'quiz';
     return '';
  }
+ // Her bölüm yeni başlar. Önceden onaylanan bireysel kilit ve sayaç korunur.
+ const control610=()=>typeof metaNow==='undefined'?null:metaNow?.focusControl;
+ const revision610=()=>control610()?.rev||0;
+ function suspended610(){
+   const p=control610();
+   return p?.paused===true&&p.phase===(metaNow?.quizPin?'quiz':'minto');
+ }
+ let applied610=null;
+ function applyPolicy610(){
+   const paused=suspended610(),next=revision610()+'/'+paused;
+   if(applied610===next)return;
+   const initial=applied610===null;
+   applied610=next;
+   if(initial&&!paused)return;
+   // Eski ayara ait çevrimdışı olayları yeni döneme taşımayın.
+   events=[];away=null;current=null;held=lost();
+   clearTimeout(noteTimer);line.hidden=true;
+   if(loaded){
+     if(wire&&!wire.failed){clearTimeout(retryTimer);fault=false;rechecks=0}
+     save();
+   }
+ }
  function counting(){
+   if(suspended610())return '';
    const stageNow=stage();
    if(stageNow==='minto')return stageNow;
    if(stageNow==='quiz'&&frame?.question&&!frame.paused&&frame.end>tickNow())return 'quiz';
@@ -2261,7 +2286,7 @@ const nokiaOdak=(()=>{
  }
  function save(){
    if(!KEY)return;
-   const data={epoch:state?.epoch||0,events,away:away&&!held?away:null};
+   const data={epoch:state?.epoch||0,focusRev:revision610(),events,away:away&&!held?away:null};
    try{
      if(!events.length&&!data.away)localStorage.removeItem(nkey());
      else localStorage.setItem(nkey(),JSON.stringify(data));
@@ -2270,7 +2295,7 @@ const nokiaOdak=(()=>{
  function recover(){
     try{
       const item=JSON.parse(localStorage.getItem(nkey()));
-      if(!item||item.epoch!==(state?.epoch||0)||state?.locked)return;
+      if(!item||item.epoch!==(state?.epoch||0)||state?.locked||suspended610()||(item.focusRev||0)!==revision610())return;
       const safePhase=x=>['minto','quiz'].includes(x?.phase);
       const count=state?.count||0;
       events=(item.events||[]).filter(x=>safePhase(x)&&Number.isSafeInteger(x.index)&&x.index>count&&
@@ -2410,21 +2435,25 @@ const nokiaOdak=(()=>{
    });
  }
  async function flush(){
-   if(!wire||!online||current||!loaded||fault||!sameKey()||!events.length||state?.locked)return;
-   const w=wire,e=events[0],epoch=seenEpoch;
+   applyPolicy610();
+   if(!wire||!online||current||!loaded||fault||!sameKey()||!events.length||state?.locked||suspended610())return;
+   const w=wire,e=events[0],epoch=seenEpoch,rev=revision610();
+   const relevant=()=>wire===w&&current===e&&sameKey()&&revision610()===rev&&!suspended610();
    current=e;paint();
    try{
      const tx=await w.D.runTransaction(w.ref,old=>{
-       if((old?.epoch||0)!==epoch||old?.locked||(old?.count||0)!==e.index-1)return;
-       return nokiaNewFocus(old,e.phase,e.ms,()=>w.D.serverTimestamp());
+       if(!relevant()||(old?.epoch||0)!==epoch||old?.locked||(old?.count||0)!==e.index-1)return;
+       const row=nokiaNewFocus(old,e.phase,e.ms,()=>w.D.serverTimestamp());
+       if(row&&rev)row.focusRev=rev;
+       return row;
      },{applyLocally:false});
-     if(wire!==w||!sameKey())return;
+     if(!relevant())return;
      const after=tx.snapshot.val();
      if((after?.epoch||0)===epoch&&!after?.locked&&(after?.count||0)<e.index)throw Error('Kontrol bekleniyor');
      events=events.filter(o=>o!==e);save();
      if(tx.committed&&!after.locked)tip('Sınav ekranından ayrılmayın. Sınavınız kilitlenebilir.',after.count>=2);
    }catch{
-     if(wire===w&&sameKey()){fault=true;scheduled()}
+     if(relevant()){fault=true;scheduled()}
    }finally{
      if(wire===w&&current===e){current=null;paint();if(!fault)queueMicrotask(flush)}
    }
@@ -2438,7 +2467,7 @@ const nokiaOdak=(()=>{
    return Math.max(0,Math.trunc(to-away.at));
  }
  function finish(){
-   if(!away)return;
+   if(!away||suspended610())return;
    const {phase}=away,ms=duration();away=null;
    const projection=queuePrediction();
    if(ms>=2000&&!projection?.locked){
@@ -2448,6 +2477,7 @@ const nokiaOdak=(()=>{
  }
  function poll(){
    if(DEMO||!sameKey())return;
+   applyPolicy610();
    const kind=stage();
    if(kind&&!wire)bind();
    if(!kind){
@@ -2458,6 +2488,7 @@ const nokiaOdak=(()=>{
    }
    prevPhase=kind;
    if(!loaded||fault||state?.locked){paint();return}
+   if(suspended610()){held=lost();paint();return}
    const gone=lost(),active=counting();
    if(away?.phase==='minto'&&active==='minto'&&typeof reportEnd66==='function'){
       const end=reportEnd66();if(end&&end!==away.end){away.end=end;save()}

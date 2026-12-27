@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Nokia V6.9 -->
+<!-- Nokia V6.10 -->
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#123749">
@@ -48,6 +48,16 @@ summary{font-weight:670;font-size:16px;padding:6px 0}details>summary+*{margin-to
  #suggest button{font-size:12px;min-height:40px;padding:5px 6px}
 }
 @media print{body{display:none}}
+#g610Control{border-color:#bedbd5;background:#f3faf8;color:#124d46;gap:7px}
+#g610Control[hidden]{display:none!important}
+#g610Control[data-state=paused]{border-color:#e5bf77;background:#fff6df;color:#794106}
+#g610Control .row{gap:8px;flex-wrap:wrap}
+#g610Status{font-size:16px;line-height:1.35;flex:1 1 125px}
+#g610Hint{color:#435565;font-size:14px;line-height:1.4}
+#g610Toggle{background:white;color:#075f5a;border:1px solid #62918b;font-size:15px;min-height:44px;max-width:100%;padding:9px 12px}
+#g610Control[data-state=paused] #g610Toggle{background:#075f5a;color:white}
+#g610Toggle:focus-visible{outline:3px solid #005b93;outline-offset:3px}
+@media(max-width:359px){#g610Toggle{width:100%}}
 #n62Alert{color:#812c1b;border:1px solid #e9b8a9;border-left:5px solid #aa382c;background:#fff7f0}
 #n62Alert h2{font-size:19px;color:inherit}
 #n62Alert ul{margin:0;padding:0;list-style:none;font-weight:700;max-height:clamp(48px,17vh,172px);overflow:auto;overscroll-behavior:contain}
@@ -72,6 +82,13 @@ summary{font-weight:670;font-size:16px;padding:6px 0}details>summary+*{margin-to
     <h2 id="n62Title"></h2>
     <ul id="n62Names"></ul>
     <p>Öğrenciyi dinleyin ve öğretim elemanına haber verin. Ayrılma kaydı kesintinin nedenini göstermez. Kilitliyken süre işlemeye devam edebilir.</p>
+  </section>
+  <section id="g610Control" class="card stack short" aria-labelledby="g610Status" hidden>
+    <div class="row spread">
+      <strong id="g610Status" role="status" aria-atomic="true"></strong>
+      <button id="g610Toggle" type="button" aria-describedby="g610Status g610Hint" disabled>Kilidi askıya al</button>
+    </div>
+    <p id="g610Hint"></p>
   </section>
   <div id="messageOptions" class="card stack short">
    <div class="row spread"><h2>Mesajlaşma</h2><span class="pill" id="staffState"></span></div>
@@ -148,6 +165,7 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
   if((await D.get(permit)).val()!==true)throw Error('permission_denied');
   window.dersClaimed?.();
   const data={people:{},inbox:{},all:{},read:{},mode:'off',locks:{},quiz:false},live={online:false,failed:false};
+  const policyRef=D.ref(db,'minto/nokia/'+sid+'/meta/focusControl');
   const off=[],pinRef=D.ref(db,'minto/nokia/'+sid+'/meta/quizPin');
   let primed=false,watchPin='';
   const detach=()=>{while(off.length)off.pop()()};
@@ -227,7 +245,7 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
    })
   }
   try{
-    await Promise.all([observe('permit',permit),observe('quiz',pinRef),observe('people',ref('people')),observe('locks',D.ref(db,'nokiaOdak/'+sid))]);
+    await Promise.all([observe('permit',permit),observe('quiz',pinRef),observe('control',policyRef),observe('people',ref('people')),observe('locks',D.ref(db,'nokiaOdak/'+sid))]);
     if(live.failed)throw Error('permission_denied');
     await Promise.all(['mode','inbox','all','read'].map(k=>observe(k,ref(k))));
     if(live.failed)throw Error('permission_denied');
@@ -245,13 +263,13 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
    }).finally(()=>{pending=null});
    await pending
   }
-  return {D,ref,data,live,verify};
+  return {D,ref,data,live,verify,policyRef};
  }
  const denied=e=>/permission[ _-]?denied|unauthorized/i.test(String(e?.code||e?.message||''));
  async function api(x){
-  const {D,ref,data:c,live,verify}=await(init??=start(x.token).then(v=>(chan=v)).catch(e=>{init=null;throw e}));
+  const {D,ref,data:c,live,verify,policyRef}=await(init??=start(x.token).then(v=>(chan=v)).catch(e=>{init=null;throw e}));
   if(live.failed||!live.online)throw Error();
-  await verify(!!x.verify);
+  await verify(!!x.verify||x.action==='focus');
   if(live.failed||!live.online)throw Error();
   const roster=Object.entries(c.people),slot=String(x.slot||'');
   for(const u of slots.keys())if(!Object.hasOwn(c.people,u))slots.delete(u);
@@ -268,7 +286,27 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
    for(const [user,no] of roster)for(const [id,v] of Object.entries(c.inbox[user]||{}))all.push({...v,id,slot:address(user,no)});
    return all;
   };
-  if(x.action==='send'){
+  function policy(raw){
+    const phase=c.quiz?'quiz':'minto';
+    return {phase,rev:raw?.rev||0,paused:raw?.phase===phase&&raw?.paused===true};
+  }
+  if(x.action==='focus'){
+   const matching=v=>v.phase===x.phase&&v.rev===x.rev&&x.paused===!v.paused;
+   const stale={ok:false,error:'Ayar veya bölüm değişti. Güncel durumu kontrol edin.'};
+   if(!matching(policy(c.control)))return stale;
+   try{
+    const tx=await D.runTransaction(policyRef,old=>{
+      if(!live.online||live.failed||!matching(policy(old)))return;
+      return {phase:x.phase,rev:x.rev+1,paused:x.paused,at:D.serverTimestamp()};
+    },{applyLocally:false});
+    if(!tx.committed)return stale;
+    if(live.failed||!live.online)throw Error();
+    if((c.control?.rev||0)<tx.snapshot.val().rev)c.control=tx.snapshot.val();
+   }catch(e){
+    if(!live.failed&&denied(e))return {ok:false,error:'Ayar değiştirilemedi. Oturumu ve yetkinizi kontrol edin.'};
+    throw e;
+   }
+  }else if(x.action==='send'){
    if(slot!=='all'&&!uid)throw Error();
    if(typeof x.text!=='string'||!x.text.trim()||x.text.length>240)throw Error();
    const all=slot==='all';
@@ -283,7 +321,7 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
    if(Object.keys(a).length)await D.update(ref('inbox'),a);
   }else if(x.action!=='status')throw Error();
   const locks=Object.entries(c.locks).filter(([,v])=>v?.locked===true).sort(([,a],[,b])=>b.at-a.at).map(([u])=>people.find(p=>p.uid===u)?.label||'Katılımcı bilgisi bekleniyor');
-  return {ok:true,role:'staff',open:true,quiz:c.quiz,locks,mode:c.mode,people,messages:messages()};
+  return {ok:true,role:'staff',open:true,quiz:c.quiz,focus:policy(c.control),locks,mode:c.mode,people,messages:messages()};
  }
  window.sinifFetch=async (url,opts)=>{
   if(url!=='/api/panel')throw Error();
@@ -349,6 +387,27 @@ async function api(action,data={}){
   if(!out.ok||!res.ok){const error=Error(String(out.error||'İşlem yapılamadı.'));error.handled=true;error.invalid=out.kind==='blocked'||res.status===401||res.status===403;throw error}
   if(out.role!==role)throw Error();return out
  }finally{clearTimeout(h)}
+}
+function drawPolicy610(){
+ const root=$('g610Control'),f=state?.focus;
+ root.hidden=!!chat||!state?.open||!f||ended;
+ if(root.hidden)return;
+ const name=f.phase==='quiz'?'Test':'Minto';
+ root.dataset.state=f.paused?'paused':'active';root.dataset.phase=f.phase;
+ text('g610Status',name+' · Otomatik kilit '+(f.paused?'askıda':'etkin'));
+ text('g610Toggle',f.paused?'Kilidi etkinleştir':'Kilidi askıya al');
+ text('g610Hint',!f.paused?'Tüm sınıf için geçerli. Süre işlemeye devam eder.':
+  'Mevcut kilitler korunur.'+(f.phase==='minto'?' Testte otomatik kilit yeniden etkinleşir.':' Yeni kilit oluşmaz.'));
+}
+async function switch610(ev){
+ const f=state?.focus;
+ if(!f||!state.open||!net||saving||ended||document.hidden||chat||ev.detail>1)return;
+ const title=(f.phase==='quiz'?'Test':'Minto')+' · Otomatik kilit tüm sınıf için ';
+ const prompt=f.paused?'yeniden etkinleştirilsin mi?':'askıya alınsın mı?';
+ const hint=f.paused?'Askı sırasındaki ayrılmalar sonradan sayılmaz.':'Mevcut kilitler korunur.'+(f.phase==='minto'?' Testte otomatik kilit yeniden etkinleşir.':'');
+ if(!confirm(title+prompt+'\n\n'+hint+' Süre işlemeye devam eder.'))return;
+ await change('focus',{phase:f.phase,rev:f.rev,paused:!f.paused});
+ await refresh(true);
 }
 function renderLocks(v){
  const names=v.locks||[];
@@ -418,6 +477,7 @@ function chatEnabled(){
  if(ended)return;
  if(!state||role!=='staff')return;
  const off=!net||saving;
+ $('g610Toggle').disabled=off||!state.focus||!state.open;
  $('private').disabled=off||!state.people.length||!state.open||state.mode!=='open';
  $('broadcast').disabled=off||!state.people.length||!enabled('all');
  $('clearAll').disabled=off||!state.messages.length;
@@ -444,7 +504,7 @@ function enter(slot){
  if(chat)drafts.set(chat,$('msgText').value);
  chat=slot;waiting.clear();below.clear();$('msgText').value=drafts.get(slot)||'';$('picker').hidden=true;
  try{const chosen=state.people.find(p=>p.slot===slot);if(chosen)sessionStorage.setItem(activeKey,chosen.uid);else sessionStorage.removeItem(activeKey)}catch{}
- $('messageOptions').hidden=!!slot;
+ $('messageOptions').hidden=!!slot;drawPolicy610();
  $('inbox').hidden=!!slot;$('conversation').hidden=!slot;
  renderStaff();window.scrollTo(0,0);
  if(slot){$('back').focus({preventScroll:true});toLatest()}
@@ -480,7 +540,7 @@ function messages(){
 }
 function renderStaff(){
  if(ended||!net||!state||document.hidden)return;
- $('staff').hidden=false;
+ $('staff').hidden=false;drawPolicy610();
  text('staffState',state.open?'Oturum açık':'Oturum kapalı');$('staffState').className=state.open?'pill on':'pill pause';
  text('msgHint',state.mode==='off'?'Yeni mesajlar kapalı.':state.mode==='announce'?'Yalnız sınıf duyuruları açık.':'Mesaj iki saniye görünürse okundu sayılır. Yanıt vermeniz gerekmez.');
  const list=state.messages,unseen=list.filter(x=>fromStudent(x)&&!x.seen).length;
@@ -534,6 +594,7 @@ function watch(){
  seenBusy=true;change('seen',{ids,slot:chat}).finally(()=>{seenBusy=false;for(const id of send)waiting.delete(id)})
 }
 function staffInit(){
+ $('g610Toggle').onclick=switch610;
  document.body.className='proctor';
  text('roleLabel','Nokia · Minto raporu');text('roleTitle','Gözetmen');document.title='Gözetmen · Nokia Final Sınavı';
  for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{if(state.mode!==b.dataset.mode)change('mode',{mode:b.dataset.mode})};
