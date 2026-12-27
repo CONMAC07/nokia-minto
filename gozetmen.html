@@ -47,6 +47,12 @@ summary{font-weight:670;font-size:16px;padding:6px 0}details>summary+*{margin-to
  #suggest button{font-size:12px;min-height:40px;padding:5px 6px}
 }
 @media print{body{display:none}}
+#n62Alert{color:#812c1b;border:1px solid #e9b8a9;border-left:5px solid #aa382c;background:#fff7f0}
+#n62Alert h2{font-size:19px;color:inherit}
+#n62Alert ul{margin:0;padding:0;list-style:none;font-weight:700;max-height:clamp(48px,17vh,172px);overflow:auto;overscroll-behavior:contain}
+#n62Alert li+li{border-top:1px solid #ebcec5;margin-top:3px;padding-top:3px}
+#n62Alert p{font-size:14px}
+#n62Only h2{font-size:19px}
 </style>
 </head>
 <body>
@@ -61,6 +67,15 @@ summary{font-weight:670;font-size:16px;padding:6px 0}details>summary+*{margin-to
 <main class="wrap">
  <p id="connectionProblem" class="hint warn" role="alert" hidden></p>
  <section id="staff" class="stack" hidden>
+  <section id="n62Alert" class="card stack short" role="alert" aria-atomic="true" hidden>
+    <h2 id="n62Title"></h2>
+    <ul id="n62Names"></ul>
+    <p>Durumu kontrol edin ve öğretim elemanına bildirin.</p>
+  </section>
+  <section id="n62Only" class="card stack short" hidden>
+    <h2>Test · Kilit takibi</h2>
+    <p id="n62OnlyText"></p>
+  </section>
   <div id="messageOptions" class="card stack short">
    <div class="row spread"><h2>Mesajlaşma</h2><span class="pill" id="staffState"></span></div>
    <div id="modes" class="segment" role="group" aria-label="Mesaj ayarı"><button data-mode="open">Açık</button><button data-mode="announce">Yalnız duyuru</button><button data-mode="off">Kapalı</button></div>
@@ -124,31 +139,63 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
   }
   if((await D.get(permit)).val()!==true)throw Error('permission_denied');
   window.dersClaimed?.();
-  const data={people:{},inbox:{},all:{},read:{},mode:'off'},live={online:false,failed:false};
-  const off=[];
+  const data={people:{},inbox:{},all:{},read:{},mode:'off',locks:{},quiz:false},live={online:false,failed:false};
+  const off=[],chatOff=[],pinRef=D.ref(db,'minto/nokia/'+sid+'/meta/quizPin');
   let primed=false;
-  const detach=()=>{while(off.length)off.pop()()};
+  const detachChat=()=>{while(chatOff.length)chatOff.pop()()};
+  const detach=()=>{detachChat();while(off.length)off.pop()()};
+  const sync=()=>{if(primed&&!live.failed)window.dersYenile?.()};
+  function quizOnly(){
+    if(data.quiz)return;
+    data.quiz=true;queueMicrotask(()=>{if(primed)detachChat()});data.inbox={};data.all={};data.read={};data.mode='off';sync()
+  }
   off.push(D.onValue(D.ref(db,'.info/connected'),x=>{
    live.online=!!x.val();
    if(primed)window.dersBaglanti?.(live.online)
   }));
-  try{
-   await Promise.all(Object.keys(data).map(key=>new Promise((done,fail)=>{
-    off.push(D.onValue(ref(key),x=>{
-     data[key]=x.val()??(key==='mode'?'off':{});
-     done();
-     if(primed)window.dersYenile?.();
-    },e=>{
-     if(live.failed)return;
-     live.failed=true;fail(e);
-     if(primed){
-      detach();init=null;chan=null;
-      if(denied(e))window.dersKapat?.();else window.dersBaglanti?.(false)
-     }
+  function observe(key,path,chat=false){
+   return new Promise((done,fail)=>{
+    const reject=e=>{
+      fail(e);
+      if(live.failed)return;
+      live.failed=true;
+      if(primed){
+        detach();init=null;chan=null;
+        if(denied(e))window.dersKapat?.();else window.dersBaglanti?.(false)
+      }
+    };
+    (chat?chatOff:off).push(D.onValue(path,s=>{
+      if(live.failed)return;
+      const v=s.val();
+      if(key==='permit'){if(v!==true){reject(Error('permission_denied'));return}}
+      else if(key==='quiz'){if(v)quizOnly()}
+      else if(!chat||!data.quiz)data[key]=v??(key==='mode'?'off':{});
+      done();sync()
+    },async e=>{
+      // Testte mesaj izni kapanır. Yalnız etkin gözetmen kilitleri izlemeye devam eder.
+      if(chat&&denied(e)){
+        // Kurallar önce mesaj iznini sonlandırabilir. Oturum aşamasını bağımsız dinle.
+        data.inbox={};data.all={};data.read={};data.mode='off';
+        sync();
+        for(const ms of [0,120,380,800,1300]){
+          if(ms)await new Promise(r=>setTimeout(r,ms));
+          if(live.failed){fail(e);return}
+          if(data.quiz){done();return}
+          try{
+            if((await D.get(pinRef)).val()){quizOnly();done();return}
+          }catch{}
+        }
+      }
+      reject(e)
     }))
-   })));
+   })
+  }
+  try{
+    await Promise.all([observe('permit',permit),observe('quiz',pinRef),observe('people',ref('people')),observe('locks',D.ref(db,'nokiaOdak/'+sid))]);
+    if(!data.quiz)await Promise.all(['mode','inbox','all','read'].map(k=>observe(k,ref(k),true)));
+    if(live.failed)throw Error('permission_denied');
   }catch(e){detach();throw e}
-  primed=true;
+  primed=true;if(data.quiz)detachChat();
   let checked=performance.now(),pending=null;
   async function verify(force){
    if(!force&&performance.now()-checked<3200)return;
@@ -171,6 +218,7 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
   if(live.failed||!live.online)throw Error();
   await verify(!!x.verify);
   if(live.failed||!live.online)throw Error();
+  if(c.quiz&&x.action!=='status')throw Error();
   const roster=Object.entries(c.people),slot=String(x.slot||''),uid=roster.find(([u,n])=>n===slot)?.[0];
   const messages=()=>{
    const all=Object.entries(c.all).map(([id,v])=>({...v,id,slot:'all',seen:Object.values(c.read).filter(row=>row?.[id]===true).length,total:roster.length}));
@@ -190,7 +238,8 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
    for(const [u] of roster)for(const [k,v] of Object.entries(c.inbox[u]||{}))if(uid===u&&x.ids.includes(k)&&v.from==='student'&&!v.seen)a[u+'/'+k+'/seen']=true;
    if(Object.keys(a).length)await D.update(ref('inbox'),a);
   }else if(x.action!=='status')throw Error();
-  return {ok:true,role:'staff',open:true,mode:c.mode,people:roster.map(([u,slot])=>({slot,uid:u})).sort((a,b)=>a.slot.localeCompare(b.slot,'tr')),messages:messages()};
+  const locks=Object.entries(c.locks).filter(([,v])=>v?.locked===true).sort(([,a],[,b])=>b.at-a.at).map(([u])=>c.people[u]||'Katılımcı bilgisi bekleniyor');
+  return {ok:true,role:'staff',open:!c.quiz,quiz:c.quiz,locks,mode:c.mode,people:roster.map(([u,slot])=>({slot,uid:u})).sort((a,b)=>a.slot.localeCompare(b.slot,'tr')),messages:messages()};
  }
  window.sinifFetch=async (url,opts)=>{
   if(url!=='/api/panel')throw Error();
@@ -256,9 +305,29 @@ async function api(action,data={}){
   if(out.role!==role)throw Error();return out
  }finally{clearTimeout(h)}
 }
+function renderLocks(v){
+ const names=v.locks||[];
+ once('n62Locks',[names,!!v.quiz],()=>{
+   $('n62Names').replaceChildren(...names.map(x=>node('li','',x)));
+   $('n62Alert').hidden=!names.length;
+   text('n62Title',names.length+' öğrencinin sınavı kilitlendi');
+   $('n62Only').hidden=!v.quiz;
+   text('n62OnlyText',names.length?'Kilitli öğrencileri öğretim elemanına bildirin.':'Şu anda kilitli öğrenci yok.');
+   if(v.quiz){
+     chat='';restored=true;waiting.clear();drafts.clear();below.clear();
+     $('messageOptions').hidden=$('inbox').hidden=$('conversation').hidden=true;
+     $('msgText').value='';
+     for(const id of ['chatLog','threads','partner','chatTitle','newCount','notice'])$(id).replaceChildren();
+     $('notice').hidden=true;
+     try{sessionStorage.removeItem(activeKey)}catch{}
+     text('foot','Test sırasında mesajlaşma kapalıdır. Kilidi yalnız öğretim elemanı açabilir.')
+   }
+ });
+}
+
 function render(v){
  if(ended||document.hidden)return;
- state=v;stamp=performance.now();showNet(true);
+ state=v;stamp=performance.now();showNet(true);renderLocks(v);if(v.quiz)return;
  if(!restored){
   restored=true;
   let saved='';try{saved=sessionStorage.getItem(activeKey)||''}catch{}
@@ -364,6 +433,7 @@ function messages(){
  })
 }
 function renderStaff(){
+ if(state?.quiz)return;
  $('staff').hidden=false;
  text('staffState',state.open?'Oturum açık':'Oturum kapalı');$('staffState').className=state.open?'pill on':'pill pause';
  text('msgHint',state.mode==='off'?'Yeni mesajlar kapalı.':state.mode==='announce'?'Yalnız sınıf duyuruları açık.':'Mesaj iki saniye görünürse okundu sayılır. Yanıt vermeniz gerekmez.');
@@ -460,7 +530,7 @@ window.dersKapat=()=>{
  ended=true;state=null;net=false;waiting.clear();drafts.clear();below.clear();
  token='';try{sessionStorage.removeItem(key);sessionStorage.removeItem(activeKey)}catch{}
  clearTimeout(toastTime);$('notice').hidden=true;chat='';
- for(const id of ['chatLog','threads','partner','chatTitle','checkedAt','foot','notice','newCount'])$(id).replaceChildren();
+ for(const id of ['chatLog','threads','partner','chatTitle','checkedAt','foot','notice','newCount','n62Names','n62OnlyText','n62Title'])$(id).replaceChildren();
  $('msgText').value='';$('staff').hidden=true;$('refresh').disabled=true;
  $('connectionProblem').hidden=false;$('connectionProblem').textContent='Gözetmen erişimi sona erdi veya kodun süresi doldu. Rapor aşaması sürüyorsa öğretim panelinden yeni bir özel QR kodu alın.';
  text('net','Kapalı');$('net').classList.remove('online');window.dersYenile=null;
