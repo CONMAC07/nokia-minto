@@ -243,6 +243,7 @@ textarea,input{scroll-margin-top:145px;scroll-margin-bottom:105px}
   #gmAc{max-width:45%;font-size:13px}
   #gmP #gmList article{text-align:left}
   #gmP #gmText{font-size:16px}
+  #gmP #gmText:focus{outline:3px solid var(--teal);outline-offset:-3px;box-shadow:none}
   #gmP button:focus-visible,#odakSor:focus-visible,#work button:focus-visible,#steps button:focus-visible{outline:3px solid #d99417;outline-offset:2px}
   @media(max-width:360px){#gmAc{padding:8px 9px;max-width:42%}}
   
@@ -272,7 +273,7 @@ textarea,input{scroll-margin-top:145px;scroll-margin-bottom:105px}
   #gmList article.gmAll{align-self:stretch;background:#fff4dc;border-color:#e3ca96}
   #gmList article b{display:block;color:#205359;font-size:12.5px;margin-bottom:3px}
   #gmP form{padding:10px 14px 12px;flex:none;border-top:1px solid #d6e2e2}
-  #gmP form .gmBar{padding:0;margin-top:5px}
+  #gmP form .gmBar{padding:0;margin-top:8px}
   #gmP form textarea{min-height:46px;max-height:86px;display:block;overflow:auto;scroll-margin:0;padding:8px 10px;font:16px/1.4 var(--font)}
   #gmP #gmSend{background:#006f68;color:white}
   #gmP #gmUrgent{font-size:13px;padding:6px 9px;background:#fff1d8;color:#713f08}
@@ -289,7 +290,7 @@ textarea,input{scroll-margin-top:145px;scroll-margin-bottom:105px}
   #gmP.gmCompact #gmList{padding:6px;min-height:20px}
   #gmP.gmCompact form{padding:4px 10px}
   #gmP.gmCompact form textarea{min-height:40px;height:40px}
-  #gmP.gmCompact form .gmBar{margin-top:2px}
+  #gmP.gmCompact form .gmBar{margin-top:6px}
   #gmP.gmCompact form button{min-height:36px;padding-block:4px}
   @media(max-height:430px){#gmP .gmBar.gmTop{padding-block:5px}#gmP .gmTop small{display:none}#gmP form{padding-block:5px}#gmP form textarea{height:44px}#gmList{padding:6px}}
   `;
