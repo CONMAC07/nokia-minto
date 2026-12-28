@@ -594,7 +594,9 @@ body.inQuiz.p4Finished>#p4Swap{display:block!important;order:2;box-sizing:border
 <div class="card" id="syncWarn" role="alert" hidden style="color:#79370a;background:#fff1dc"></div>
 <div id="draftNote" role="status" hidden style="margin:6px 0 12px;color:#175e56;font-size:14px"></div>
 <div class="card" id="deliveryIssue" role="alert" hidden></div>
-<article id="pauseReport" class="card navy" hidden><h2>Rapor süresi sona erdi</h2><p id="pauseHint"></p><p>Teslim onayını bekleyin. Onay gelmezse elinizi kaldırıp gözetmene bildirin. Ek süre açılırsa buradan devam edebilirsiniz. Öğretim elemanınız teste geçtiğinde sorular aynı ekranda açılacak.</p></article>
+<article id="pauseReport" class="card navy" role="status" aria-atomic="true" hidden>
+ <h2 id="pauseTitle"></h2><p id="pauseHint"></p><p id="pauseAction"></p>
+</article>
 <article id="waitingStart" class="card navy" role="status" hidden>
  <div class="k" style="color:#9ee6dc">KATILIM ONAYLANDI</div>
  <h2 style="color:white;margin:14px 0 10px">Ortak başlangıç bekleniyor</h2>
@@ -1597,6 +1599,15 @@ async function p4Student(D,db,id,device,created){
   }finally{syncing=false;paintSave613();checkTime613()}
  }
  return {uid,device,checkTime613,
+   closingDraft613(raw){
+    if(syncing)return {saving:true};
+    if(!acked||next&&next!==raw)return {};
+    try{
+     if(JSON.parse(acked).roomCreated===created&&reportContent(acked)===reportContent(raw))
+       return {match:true,at:at613};
+    }catch{}
+    return {};
+   },
    draftInfo613(raw){return {at:at613,match:acked===raw&&!next&&!syncing,rejected:!!attempt67}},
    async restore(){
    const d=(await D.get(draft)).val();
@@ -1728,7 +1739,12 @@ function serverDraftBody(){return JSON.stringify({...S,notice:examNotice,roomCre
 function paintSave613(){
  const node=document.getElementById('save613');
  if(!node||window.p4Ended||tabEnded)return;
- const visible=registered&&!frozen&&['writing','paused'].includes(lastFlow);
+ if(registered&&!frozen&&lastFlow==='paused'){
+  node.hidden=true;
+  paintClose613();
+  return;
+ }
+ const visible=registered&&!frozen&&lastFlow==='writing';
  node.hidden=!visible;
  if(!visible)return;
  const raw=JSON.stringify(S);
@@ -1736,15 +1752,41 @@ function paintSave613(){
  const cloud=remote?.p4?.draftInfo613(serverDraftBody());
  const at=time613(cloud?.at);
  const sync=cloud?.match?'Sunucuya kaydedildi'+(at?' '+at:''):
-  !cloudOK||cloud?.rejected?'Kayıt doğrulanamadı':lastFlow==='paused'?'Son değişiklik doğrulanamadı':
+  !cloudOK||cloud?.rejected?'Kayıt doğrulanamadı':
   (at?'Son sunucu kaydı '+at+' · ':'')+'Kayıt onayı bekleniyor';
  const msg=staleDraft?'Başka sekme açık. Kayıt durdu. Elinizi kaldırın.':
   pending?'Teslim onayı bekleniyor. Bu sekmede kalın.':
   (local?'Cihaza kaydedildi':'Cihaz kaydı doğrulanamadı')+' · '+sync+
-  (lastFlow==='paused'?' · Teslim onayı yok':' · Taslak');
+  ' · Taslak';
  const text=msg+(!online&&!staleDraft?' · Bağlantı kesildi. Elinizi kaldırın.':'');
  if(node.textContent!==text)node.textContent=text;
  node.dataset.warn=(!online||!local||!cloudOK||cloud?.rejected||staleDraft)?'1':'0';
+}
+// Yalnız kapanış ekranı. Taslak kaydı ile kesin teslim birbirinden bağımsızdır.
+function paintClose613(){
+ const local=draftReady&&localOK&&!failed&&!staleDraft&&draftBase===JSON.stringify(S);
+ const cloud=draftReady&&cloudOK&&!draftLocked&&!staleDraft&&remote?.p4?.closingDraft613(serverDraftBody());
+ const end=Math.max(metaNow?.deadline||0,extraNow?.stage==='before'?extraNow.until||0:0);
+ const expired=metaNow?.open===true&&end>0&&end<=nowLocal();
+ const empty=draftReady&&!filledDraft(S);
+ const auto=expired&&metaNow.draftPolicy613&&cloud?.match&&!empty;
+ const at=time613(cloud?.at);
+ const heading=pending||auto?'Teslim onayı bekleniyor':'Teslim onayı yok';
+ const hint=staleDraft?'Bu sekmedeki taslak güncel olmayabilir.':
+  cloud?.match?'Taslağınız sunucuya kaydedildi'+(at?' ('+at+')':'')+'.':
+  cloud?.saving?'Son değişiklik için sunucu onayı bekleniyor.':
+  local?'Taslağınız bu cihazda kayıtlı. Son değişiklik için sunucu onayı yok.':
+  'Son taslak kaydı doğrulanamadı.';
+ const action=pending?'Sayfayı yenilemeyin. Onay gecikirse gözetmene bildirin.':
+  auto?'Bu sekmeyi açık tutun. Onay gelmezse gözetmene bildirin.':
+  expired&&empty&&cloud?.match?'Boş taslak otomatik teslim edilmez. Bu sekmeyi açık tutun ve gözetmene bildirin.':
+  !cloud?.match||!online?'Bu sekmeyi açık tutun ve gözetmene bildirin.':
+  'Bu sekmeyi açık tutun. Raporunuzu teslim etmeniz gerekiyorsa gözetmene bildirin.';
+ const label=!metaNow?'Oturum durumu doğrulanamadı':expired?'Rapor süresi sona erdi':'Rapor teslimi kapalı';
+ if($('#status').textContent!==label)status(label,!metaNow);
+ for(const [id,text] of [['pauseTitle',heading],['pauseHint',hint],['pauseAction',action]]){
+  if(document.getElementById(id).textContent!==text)put(id,text);
+ }
 }
 function draftNote(text){
  const el=document.getElementById('draftNote');if(!el)return;
@@ -2163,7 +2205,8 @@ const n69Link=(()=>{
 })();
 function reportNetwork65(){
  const banner=$('#net65');
- const msg=pending?'Teslim onayı bekleniyor. Sayfayı yenilemeyin. Onay gecikirse elinizi kaldırın.':
+ const msg=lastFlow==='paused'&&!frozen?(online?'':'Bağlantı kesildi. Bağlantı yeniden kurulana kadar bu sekmede kalın.'):
+   pending?'Teslim onayı bekleniyor. Sayfayı yenilemeyin. Onay gecikirse elinizi kaldırın.':
    online?'':frozen?'Raporunuz teslim edildi. Sonraki aşama için bağlantı bekleniyor. Bu sekmede kalın ve elinizi kaldırın.':
    'Bağlantı kesildi. Süre işlemeye devam edebilir. Bu sekmeyi açık tutun ve elinizi kaldırın. Teslim için bağlantının geri gelmesini bekleyin.';
  if(banner.textContent!==msg)banner.textContent=msg;
@@ -2184,7 +2227,9 @@ function syncFlow(){
  if(confirmBox.open){if(next!=='writing'||!online||!canSubmit())dismissReview();else if(left!==clockText)put('reviewTime',left)}
  if(left!==clockText){clockText=left;put('leftTime',left);$('#leftTime').hidden=!left}
  if(next===lastFlow){if(next==='entry'&&entryOpen!==!$('#rosterGate').hidden)lastFlow='';else return}
- const last=lastFlow;lastFlow=next;paintSave613();nokiaOdak.poll();
+ const last=lastFlow;lastFlow=next;
+ if(next==='paused'||last==='paused')reportNetwork65();
+ paintSave613();nokiaOdak.poll();
  if(next!=='entry')startStudentChat();
  if(last==='writing'&&!frozen){clearTimeout(saveT);persist();$('#ack').checked=false}
  const writing=next==='writing';
@@ -2215,14 +2260,13 @@ function syncFlow(){
  }else if(writing){
   $('#ack').checked=false;go(S.step||0);updWC();refresh();
  }else if(next==='paused'){
-  put('pauseHint',failed||!draftReady?'Sayfayı kapatmayın. Bu tarayıcıda taslak kaydı doğrulanamadı.':'Taslağınız bu tarayıcıda korunuyor. Bu ekranı açık tutun.');
+  $('#draftNote').hidden=true;
  }else if(next==='quiz'){
   put('status','Test açılıyor…');
   const f=document.createElement('iframe');f.id='examQuiz';f.title='Nokia Final Sınavı · Çoktan Seçmeli Test';
   f.srcdoc=studentPage;document.body.classList.add('inQuiz');document.body.append(f);nokiaOdak.poll();if(!f.inert)f.focus();
  }
  if(!frozen&&next!=='quiz')refresh();
- if(next==='paused')status('Rapor teslimi kapalı');
  MintoFocus.sync();
 }
 setInterval(syncFlow,500);
@@ -2467,6 +2511,7 @@ async function start(resume=null){
     loaded=true;clearTimeout(warn);errorMsg='';
     if(window.p4Ended||meta?.created!==remote.created)return;
     reportReady=true;flowMeta(meta);
+    if(lastFlow==='paused')paintSave613();
     if(!meta&&!filmSession){
       status('Ders oturumu bulunamadı.',true);
       put('wait','Öğretim elemanınızdan güncel oturum bağlantısını isteyin.');
