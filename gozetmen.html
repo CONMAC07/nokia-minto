@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- Nokia V6.13 -->
+<!-- Nokia V6.14 -->
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#102e45">
-<title>Gözetmen · Nokia Final Sınavı V6.13</title>
+<title>Gözetmen · Nokia Final Sınavı V6.14</title>
 <style>
 :root{color-scheme:light;--ink:#102e45;--main:#006960;--deep:#102e45;--mint:#d8f4ea;--pale:#eff5f6;--line:#d4e1e5;--sub:#496372;--warn:#8d4320;--white:#fff;--soft:#f5f8f9;--red:#97332a;--gap:clamp(14px,2.2vw,24px)}
 *{box-sizing:border-box}html{background:#f3f6f8;-webkit-text-size-adjust:100%}
@@ -141,7 +141,7 @@ footer:empty{display:none}footer{padding-top:14px;text-align:center}
 <header>
  <div class="wrap row spread">
  <div class="mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3h20v17H13l-6 5v-5H4zM9 14v-3m5 3V8m5 6v-1"/></svg></div>
- <div class="headtitle"><div class="eyebrow" id="roleLabel">Nokia V6.13 · Minto raporu</div><h1 id="roleTitle">Gözetmen</h1></div>
+ <div class="headtitle"><div class="eyebrow" id="roleLabel">Nokia V6.14 · Minto raporu</div><h1 id="roleTitle">Gözetmen</h1></div>
  <div class="net"><span id="net" role="status">Bağlanıyor</span><time id="checkedAt" aria-label="Son kontrol"></time></div>
  <button id="refresh" aria-label="Bağlantıyı yenile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M4 20v-6h6M20 10A8.2 8.2 0 0 0 5 7M4 14a8.2 8.2 0 0 0 15 3"/></svg><span>Yenile</span></button>
  </div>
@@ -523,7 +523,7 @@ function renderChecks(v){
 function renderLocks(v){
  const names=v.locks||[];
  once('n62Phase',!!v.quiz,()=>{
-   text('roleLabel',v.quiz?'Nokia V6.13 · Test':'Nokia V6.13 · Minto raporu');
+   text('roleLabel',v.quiz?'Nokia V6.14 · Test':'Nokia V6.14 · Minto raporu');
    text('foot',v.quiz?'Mesajlaşma sırasında soru süresi işlemeye devam eder.':'Mesajlaşma çoktan seçmeli testte de devam eder.');
  });
  once('n62Locks',names,()=>{
@@ -728,7 +728,7 @@ function watch(){
 function staffInit(){
 
  document.body.className='proctor';
- text('roleLabel','Nokia V6.13 · Minto raporu');text('roleTitle','Gözetmen');document.title='Gözetmen · Nokia Final Sınavı V6.13';
+ text('roleLabel','Nokia V6.14 · Minto raporu');text('roleTitle','Gözetmen');document.title='Gözetmen · Nokia Final Sınavı V6.14';
  for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{if(state.mode!==b.dataset.mode)change('mode',{mode:b.dataset.mode})};
  $('private').onclick=()=>{$('picker').hidden=!$('picker').hidden;$('partner').value='';$('private').setAttribute('aria-expanded',String(!$('picker').hidden));if(!$('picker').hidden)$('partner').focus()};
  $('partner').onchange=e=>{if(e.target.value)enter(e.target.value)};
