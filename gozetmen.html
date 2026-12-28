@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- Nokia V6.12 -->
+<!-- Nokia V6.13 -->
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#102e45">
-<title>Gözetmen · Nokia Final Sınavı</title>
+<title>Gözetmen · Nokia Final Sınavı V6.13</title>
 <style>
 :root{color-scheme:light;--ink:#102e45;--main:#006960;--deep:#102e45;--mint:#d8f4ea;--pale:#eff5f6;--line:#d4e1e5;--sub:#496372;--warn:#8d4320;--white:#fff;--soft:#f5f8f9;--red:#97332a;--gap:clamp(14px,2.2vw,24px)}
 *{box-sizing:border-box}html{background:#f3f6f8;-webkit-text-size-adjust:100%}
@@ -50,17 +50,14 @@ summary{font-weight:670;font-size:16px;padding:6px 0}details>summary+*{margin-to
 @media print{body{display:none}}
 #g610Control{border-color:#bedbd5;background:#f3faf8;color:#124d46;gap:7px}
 #g610Control[hidden]{display:none!important}
+#g610Control[data-state=monitor]{border-color:#aac8dc;background:#eff7fc;color:#174a69}
 #g610Control[data-state=paused]{border-color:#e5bf77;background:#fff6df;color:#794106}
 #g610Control .row{gap:8px;flex-wrap:wrap}
 #g610Status{font-size:16px;line-height:1.35;flex:1 1 125px}
 #g610Hint{color:#435565;font-size:14px;line-height:1.4}
-#g610Toggle{background:white;color:#075f5a;border:1px solid #62918b;font-size:15px;min-height:44px;max-width:100%;padding:9px 12px}
-#g610Control[data-state=paused] #g610Toggle{background:#075f5a;color:white}
-#g610Toggle:focus-visible{outline:3px solid #005b93;outline-offset:3px}
-@media(max-width:359px){#g610Toggle{width:100%}}
 #n62Alert{color:#812c1b;border:1px solid #e9b8a9;border-left:5px solid #aa382c;background:#fff7f0}
 #n62Alert h2{font-size:19px;color:inherit}
-#n62Alert ul{margin:0;padding:0;list-style:none;font-weight:700;max-height:clamp(48px,17vh,172px);overflow:auto;overscroll-behavior:contain}
+#n62Alert ul{margin:0;padding:0;list-style:none;font-weight:700;max-height:clamp(106px,24vh,225px);overflow:auto;overscroll-behavior:contain}
 #n62Alert li+li{border-top:1px solid #ebcec5;margin-top:3px;padding-top:3px}
 #n62Alert p{font-size:14px}
 #connectionProblem.complete{background:var(--mint);color:#065845}
@@ -75,7 +72,7 @@ summary{font-weight:670;font-size:16px;padding:6px 0}details>summary+*{margin-to
 #n62Alert ul{line-height:1.4}
 #g610Control{gap:5px;padding-block:12px}
 #g610Status{max-width:100%}
-#g610Toggle:disabled{opacity:.65}
+
 #messageOptions{gap:9px}
 #staff h2{font-size:18px}
 #modes{display:grid;grid-template-columns:1fr 1.48fr 1fr;background:#edf2f5}
@@ -114,7 +111,7 @@ footer:empty{display:none}footer{padding-top:14px;text-align:center}
  .proctor .card{padding:12px}
  .proctor .eyebrow{font-size:10px}
  .proctor #staff{gap:10px}
- #g610Status{font-size:15px}#g610Toggle{font-size:14px;padding:8px}
+ #g610Status{font-size:15px}
  #g610Control .row{gap:6px}
  #threads .thread{gap:6px}
 }
@@ -125,13 +122,26 @@ footer:empty{display:none}footer{padding-top:14px;text-align:center}
  #threads .total{display:inline;margin-left:7px}
  #threads .when{margin-left:auto}
 }
+#n62Names li,#identityRows label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+#n62Names button{flex:none;color:var(--red)}
+#n62Names small{font-weight:450;display:block}
+#identityRows{max-height:clamp(155px,32vh,370px);overflow:auto;overscroll-behavior:contain}
+#identityRows label{min-height:48px;border-top:1px solid var(--line);font-size:15px;cursor:pointer;justify-content:flex-start}
+#identityRows label:has(input:checked){color:var(--main)}
+#identityRows input{flex:none;width:22px;min-height:22px;margin:0;accent-color:var(--main)}
+#identityBox{padding-block:10px}
+#identityCount{margin-left:8px}
+#threads .urgent{background:#fff3df;border-color:#d8a55f;border-left-color:#a83b1e}
+#threads .urgent .counter{background:#913520}
+#urgent{background:#fff2d9;color:#73350e;border-color:#d8a55f}
+.bubble.tech{background:#fff2d9;color:#73350e}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap row spread">
  <div class="mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3h20v17H13l-6 5v-5H4zM9 14v-3m5 3V8m5 6v-1"/></svg></div>
- <div class="headtitle"><div class="eyebrow" id="roleLabel">Nokia · Minto raporu</div><h1 id="roleTitle">Gözetmen</h1></div>
+ <div class="headtitle"><div class="eyebrow" id="roleLabel">Nokia V6.13 · Minto raporu</div><h1 id="roleTitle">Gözetmen</h1></div>
  <div class="net"><span id="net" role="status">Bağlanıyor</span><time id="checkedAt" aria-label="Son kontrol"></time></div>
  <button id="refresh" aria-label="Bağlantıyı yenile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4v6h-6M4 20v-6h6M20 10A8.2 8.2 0 0 0 5 7M4 14a8.2 8.2 0 0 0 15 3"/></svg><span>Yenile</span></button>
  </div>
@@ -142,15 +152,20 @@ footer:empty{display:none}footer{padding-top:14px;text-align:center}
   <section id="n62Alert" class="card stack short" role="alert" aria-atomic="true" hidden>
     <h2 id="n62Title"></h2>
     <ul id="n62Names"></ul>
-    <p>Öğrenciyi dinleyin ve öğretim elemanına haber verin. Ayrılma kaydı kesintinin nedenini göstermez. Kilitliyken süre işlemeye devam edebilir.</p>
+    <p>Önce öğrenciyi dinleyin. Uygun bulursanız gerekçeyi kaydedip yalnız o öğrencinin kilidini açın. Süre işlemeye devam eder.</p>
   </section>
   <section id="g610Control" class="card stack short" aria-labelledby="g610Status" hidden>
     <div class="row spread">
       <strong id="g610Status" role="status" aria-atomic="true"></strong>
-      <button id="g610Toggle" type="button" aria-describedby="g610Status g610Hint" disabled>Kilidi askıya al</button>
     </div>
     <p id="g610Hint"></p>
   </section>
+  <button type="button" id="urgent" hidden></button>
+  <details id="identityBox" class="card">
+   <summary>Kimlik kontrolü <span class="pill" id="identityCount" role="status"></span></summary>
+   <p class="muted">Fotoğraflı kimliği öğrenciyle ve öğrencinin ekranındaki bilgilerle karşılaştırın. Eşleştiğinde işaretleyin. Emin değilseniz öğretim elemanına başvurun.</p>
+   <div id="identityRows"></div>
+  </details>
   <div id="messageOptions" class="card stack short">
    <div class="row spread"><h2>Mesajlaşma</h2><span class="pill" id="staffState"></span></div>
    <div id="modes" class="segment" role="group" aria-label="Mesaj ayarı"><button data-mode="open">Açık</button><button data-mode="announce">Yalnız duyuru</button><button data-mode="off">Kapalı</button></div>
@@ -161,7 +176,7 @@ footer:empty{display:none}footer{padding-top:14px;text-align:center}
    <div class="composeActions"><button id="private" class="main" aria-controls="picker" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Zm5 6h6m-3-3v6"/></svg>Özel mesaj</button><button id="broadcast"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h5l11-5v15L8 14H3zM8 9v5l2 6H6l-2-6m18-5v5"/></svg>Sınıfa duyuru</button></div>
    <label id="picker" hidden>Öğrenci<select id="partner"></select></label>
    <div id="threads" class="stack short" role="group" aria-label="Önce okunmamış yazışmalar"></div>
-   <button id="clearAll" class="flat alert">Mesajları temizle</button>
+   <button id="clearAll" class="flat alert">Tüm mesajları gizle</button>
   </div>
   <div id="conversation" class="card stack" hidden>
    <div class="row spread"><button class="flat" id="back">‹ Gelen kutusu<span id="otherUnread" class="counter" hidden></span></button><h2 id="chatTitle"></h2></div>
@@ -176,7 +191,7 @@ footer:empty{display:none}footer{padding-top:14px;text-align:center}
     <div class="row short" id="suggest"><button class="subtle" type="button">Yanınıza geliyorum.</button><button class="subtle" type="button">Lütfen sayfayı açık tutun.</button></div>
     <div class="row spread"><small id="charCount">0 / 240</small><button class="main" id="sendMsg">Gönder</button></div>
    </form>
-   <button class="flat alert" id="clearThread">Bu yazışmayı temizle</button>
+   <button class="flat alert" id="clearThread">Bu yazışmayı gizle</button>
   </div>
  </section>
  <footer id="foot"></footer>
@@ -225,7 +240,7 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
   }
   if((await D.get(permit)).val()!==true)throw Error('permission_denied');
   window.dersClaimed?.();
-  const data={people:{},inbox:{},all:{},read:{},mode:'off',locks:{},quiz:false},live={online:false,failed:false};
+  const data={people:{},inbox:{},all:{},read:{},mode:'off',locks:{},checks:{},cuts:{},quiz:false},live={online:false,failed:false};
   const policyRef=D.ref(db,'minto/nokia/'+sid+'/meta/focusControl');
   const off=[],pinRef=D.ref(db,'minto/nokia/'+sid+'/meta/quizPin');
   let primed=false,watchPin='';
@@ -234,7 +249,7 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
   function shut(completed=false,pending=false){
    if(live.failed)return;
    live.failed=true;
-   data.inbox={};data.all={};data.read={};data.people={};data.locks={};data.mode='off';
+   data.inbox={};data.all={};data.read={};data.people={};data.locks={};data.checks={};data.cuts={};slots.clear();data.mode='off';
    detach();init=null;chan=null;window.dersKapat?.(completed,pending);
   }
   const endValue=(k,v)=>k==='phase'?v==='end':v!=null;
@@ -306,7 +321,7 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
    })
   }
   try{
-    await Promise.all([observe('permit',permit),observe('quiz',pinRef),observe('control',policyRef),observe('people',ref('people')),observe('locks',D.ref(db,'nokiaOdak/'+sid))]);
+    await Promise.all([observe('permit',permit),observe('quiz',pinRef),observe('control',policyRef),observe('people',ref('people')),observe('locks',D.ref(db,'nokiaOdak/'+sid)),observe('checks',D.ref(db,'nokiaKontrol/'+sid)),observe('cuts',D.ref(db,'nokiaGizle/'+sid))]);
     if(live.failed)throw Error('permission_denied');
     await Promise.all(['mode','inbox','all','read'].map(k=>observe(k,ref(k))));
     if(live.failed)throw Error('permission_denied');
@@ -324,64 +339,76 @@ async function sdk(){return Promise.all(['app','auth','database'].map(x=>import(
    }).finally(()=>{pending=null});
    await pending
   }
-  return {D,ref,data,live,verify,policyRef};
+  return {D,db,ref,data,live,verify,by:user.uid};
  }
  const denied=e=>/permission[ _-]?denied|unauthorized/i.test(String(e?.code||e?.message||''));
  async function api(x){
-  const {D,ref,data:c,live,verify,policyRef}=await(init??=start(x.token).then(v=>(chan=v)).catch(e=>{init=null;throw e}));
+  const {D,db,ref,data:c,live,verify,by}=await(init??=start(x.token).then(v=>(chan=v)).catch(e=>{init=null;throw e}));
   if(live.failed||!live.online)throw Error();
-  await verify(!!x.verify||x.action==='focus');
+  await verify(!!x.verify||x.action!=='status');
   if(live.failed||!live.online)throw Error();
   const roster=Object.entries(c.people),slot=String(x.slot||'');
   for(const u of slots.keys())if(!Object.hasOwn(c.people,u))slots.delete(u);
   const people=roster.map(([u,name])=>{
    const slot=address(u,name);
    const duplicate=roster.some(([other,label])=>u!==other&&name===label);
-   return {uid:u,slot,label:duplicate?name+' · Kişi '+slots.get(u).n:name};
+   return {uid:u,slot,checked:!!c.checks[u]?.at,label:duplicate?name+' · Kişi '+slots.get(u).n:name};
   }).sort((a,b)=>a.label.localeCompare(b.label,'tr'));
   const uid=people.find(p=>p.slot===slot)?.uid;
-  if(['send','seen','clear'].includes(x.action)&&slot!=='all'&&!(x.action==='clear'&&slot==='*')&&!uid)throw Error('Katılımcı değişti');
+  if(x.action==='focus')return {ok:false,error:'Bu ayarı yalnız öğretim elemanı değiştirebilir.'};
+  if(!uid&&!(x.action==='send'&&slot==='all')&&!(x.action==='hide'&&slot==='*')&&['send','seen','check','unlock','hide'].includes(x.action))return {ok:false,error:'Katılımcı değişti. Güncel listeden yeniden seçin.'};
   if(live.failed||!live.online)throw Error();
   const messages=()=>{
-   const all=Object.entries(c.all).map(([id,v])=>({...v,id,slot:'all',seen:Object.values(c.read).filter(row=>row?.[id]===true).length,total:roster.length}));
-   for(const [user,no] of roster)for(const [id,v] of Object.entries(c.inbox[user]||{}))all.push({...v,id,slot:address(user,no)});
+   const cut=c.cuts.tumu||0;
+   const all=Object.entries(c.all).filter(([,v])=>v.at>cut).map(([id,v])=>({...v,id,slot:'all',seen:Object.values(c.read).filter(row=>row?.[id]===true).length,total:roster.length}));
+   for(const [user,no] of roster)for(const [id,v] of Object.entries(c.inbox[user]||{}))if(v.at>Math.max(cut,c.cuts[user]||0))all.push({...v,id,slot:address(user,no)});
    return all;
   };
   function policy(raw){
     const phase=c.quiz?'quiz':'minto';
-    return {phase,rev:raw?.rev||0,paused:raw?.phase===phase&&raw?.paused===true};
+    return {phase,rev:raw?.rev||0,paused:raw?.phase===phase&&raw?.paused===true,monitor:raw?.phase===phase&&raw?.monitor===true&&!raw?.paused};
   }
-  if(x.action==='focus'){
-   const matching=v=>v.phase===x.phase&&v.rev===x.rev&&x.paused===!v.paused;
-   const stale={ok:false,error:'Ayar veya bölüm değişti. Güncel durumu kontrol edin.'};
-   if(!matching(policy(c.control)))return stale;
+  if(x.action==='unlock'){
+   const old=c.locks[uid];
+   if(!old?.locked||old.epoch!==x.epoch||old.at!==x.at)return {ok:false,error:'Kilit kaydı değişti. Güncel listeyi kontrol edin.'};
+   const reason=typeof x.reason==='string'?x.reason.trim().replace(/\s+/g,' '):'';
+   if(reason.length>180||reason.replace(/\s/g,'').length<3)return {ok:false,error:'Gerekçeyi 3–180 karakterle yazın.'};
+   const base='nokiaAcma/'+sid+'/',key=D.push(D.ref(db,base+uid)).key,at=D.serverTimestamp();
+   const {phase,count,total,last}=old,epoch=old.epoch+1;
+   // The database checks the original lock, current staff grant, new epoch,
+   // log and single target together. No speculative success in the UI.
    try{
-    const tx=await D.runTransaction(policyRef,old=>{
-      if(!live.online||live.failed||!matching(policy(old)))return;
-      return {phase:x.phase,rev:x.rev+1,paused:x.paused,at:D.serverTimestamp()};
-    },{applyLocally:false});
-    if(!tx.committed)return stale;
-    if(live.failed||!live.online)throw Error();
-    if((c.control?.rev||0)<tx.snapshot.val().rev)c.control=tx.snapshot.val();
+    await D.update(D.ref(db),{
+     ['nokiaOdak/'+sid+'/'+uid]:{epoch,count:0,total:0,last:0,locked:false,phase,at},
+     [base+uid+'/'+key]:{by,at,reason,epoch,phase,lockedAt:old.at,count,total,last},
+     [base+'_son']:{uid,key}
+    });
    }catch(e){
-    if(!live.failed&&denied(e))return {ok:false,error:'Ayar değiştirilemedi. Oturumu ve yetkinizi kontrol edin.'};
-    throw e;
+    if(denied(e)&&!live.failed)return {ok:false,error:'Kilit açılamadı. Kaydı ve yetkinizi kontrol edin.'};
+    throw e
    }
+  }else if(x.action==='check'){
+   if(typeof x.checked!=='boolean'||x.checked===!!c.checks[uid]?.at)return {ok:false,error:'Kimlik kontrolü değişti. Listeyi yenileyin.'};
+   await D.set(D.ref(db,'nokiaKontrol/'+sid+'/'+uid),x.checked?{by,at:D.serverTimestamp()}:null);
+  }else if(x.action==='hide'){
+   await D.set(D.ref(db,'nokiaGizle/'+sid+'/'+(slot==='*'?'tumu':uid)),D.serverTimestamp());
   }else if(x.action==='send'){
    if(slot!=='all'&&!uid)throw Error();
    if(typeof x.text!=='string'||!x.text.trim()||x.text.length>240)throw Error();
    const all=slot==='all';
    await D.set(D.push(ref(all?'all':'inbox/'+uid)),{from:all?'all':'staff',text:x.text,at:D.serverTimestamp()})
-  }else if(x.action==='clear'){
-   if(slot==='*')await D.update(ref(''),{all:null,inbox:null,read:null});
-   else if(uid)await D.remove(ref('inbox/'+uid));else throw Error()
   }else if(x.action==='mode')await D.set(ref('mode'),x.mode);
   else if(x.action==='seen'){
    const a={};
-   for(const [u] of roster)for(const [k,v] of Object.entries(c.inbox[u]||{}))if(uid===u&&x.ids.includes(k)&&v.from==='student'&&!v.seen)a[u+'/'+k+'/seen']=true;
+   for(const [u] of roster)for(const [k,v] of Object.entries(c.inbox[u]||{}))if(uid===u&&v.at>Math.max(c.cuts.tumu||0,c.cuts[u]||0)&&x.ids.includes(k)&&v.from==='student'&&!v.seen)a[u+'/'+k+'/seen']=true;
    if(Object.keys(a).length)await D.update(ref('inbox'),a);
-  }else if(x.action!=='status')throw Error();
-  const locks=Object.entries(c.locks).filter(([,v])=>v?.locked===true).sort(([,a],[,b])=>b.at-a.at).map(([u])=>people.find(p=>p.uid===u)?.label||'Katılımcı bilgisi bekleniyor');
+  }else if(x.action!=='status')return {ok:false,error:'Bu işlem desteklenmiyor.'};
+  if(live.failed||!live.online)throw Error();
+  for(const p of people)p.checked=!!c.checks[p.uid]?.at;
+  const locks=Object.entries(c.locks).filter(([,v])=>v?.locked===true).sort(([,a],[,b])=>b.at-a.at).map(([u,v])=>{
+   const p=people.find(p=>p.uid===u);
+   return {slot:p?.slot||'',label:p?.label||'Katılımcı bilgisi bekleniyor',epoch:v.epoch,at:v.at,phase:v.phase}
+  });
   return {ok:true,role:'staff',open:true,quiz:c.quiz,focus:policy(c.control),locks,mode:c.mode,people,messages:messages()};
  }
  window.sinifFetch=async (url,opts)=>{
@@ -454,30 +481,61 @@ function drawPolicy610(){
  root.hidden=!!chat||!state?.open||!f||ended;
  if(root.hidden)return;
  const name=f.phase==='quiz'?'Test':'Minto';
- root.dataset.state=f.paused?'paused':'active';root.dataset.phase=f.phase;
- text('g610Status',name+' · Otomatik kilit '+(f.paused?'askıda':'etkin'));
- text('g610Toggle',f.paused?'Kilidi etkinleştir':'Kilidi askıya al');
- text('g610Hint',!f.paused?'Tüm sınıf için geçerli. Süre işlemeye devam eder.':
-  'Mevcut kilitler korunur.'+(f.phase==='minto'?' Testte otomatik kilit yeniden etkinleşir.':' Yeni kilit oluşmaz.'));
+ root.dataset.state=f.paused?'paused':f.monitor?'monitor':'active';root.dataset.phase=f.phase;
+ text('g610Status',name+' · '+(f.monitor?'Yalnız izleme':f.paused?'Otomatik kilit askıda':'Otomatik kilit etkin'));
+ text('g610Hint','Sınıf ayarını yalnız öğretim elemanı değiştirebilir.'+(f.monitor?' Ayrılmalar kaydedilir, yeni kilit oluşmaz.':f.paused?' Mevcut kilitler korunur.':''));
 }
-async function switch610(ev){
- const f=state?.focus;
- if(!f||!state.open||!net||saving||ended||document.hidden||chat||ev.detail>1)return;
- const title=(f.phase==='quiz'?'Test':'Minto')+' · Otomatik kilit tüm sınıf için ';
- const prompt=f.paused?'yeniden etkinleştirilsin mi?':'askıya alınsın mı?';
- const hint=f.paused?'Askı sırasındaki ayrılmalar sonradan sayılmaz.':'Mevcut kilitler korunur.'+(f.phase==='minto'?' Testte otomatik kilit yeniden etkinleşir.':'');
- if(!confirm(title+prompt+'\n\n'+hint+' Süre işlemeye devam eder.'))return;
- await change('focus',{phase:f.phase,rev:f.rev,paused:!f.paused});
- await refresh(true);
+async function unlockOne(x){
+ if(!net||saving||ended||document.hidden||!x.slot)return;
+ const reason=prompt(x.label+' · Kilidi açma gerekçenizi yazın.\n\nAyrılma sayacı sıfırlanacak. Süre değişmeyecek. Kişisel bilgi yazmayın.','');
+ if(reason===null)return;
+ if(reason.trim().length>180||reason.replace(/\s/g,'').length<3){info('Gerekçeyi 3–180 karakterle yazın.',true);return}
+ if(!confirm(x.label+' için kilit açılsın mı?\n\n'+reason.trim()))return;
+ await change('unlock',{slot:x.slot,epoch:x.epoch,at:x.at,reason},'Kilit açıldı. Gerekçe kaydedildi.');
+ await refresh(true)
+}
+function renderChecks(v){
+ $('identityBox').hidden=!!chat;
+ const n=v.people.filter(p=>p.checked).length;
+ text('identityCount',n+' / '+v.people.length+' doğrulandı');
+ once('identity',v.people,()=>{
+  const root=$('identityRows'),old=new Map([...root.querySelectorAll('label')].map(l=>[l.firstChild.dataset.check,l]));
+  const lines=v.people.map(p=>{
+   const row=old.get(p.slot)||node('label'),box=row.firstChild||node('input');
+   if(!row.firstChild){
+    box.type='checkbox';box.dataset.check=p.slot;
+    box.onchange=async()=>{
+     const checked=box.checked;
+     box.checked=!checked;
+     if(!confirm(p.label+(checked?' için fiziksel kimlik eşleşmesini doğruluyor musunuz?':' için doğrulama işareti kaldırılsın mı?')))return;
+     await change('check',{slot:p.slot,checked},checked?'Kimlik eşleşmesi kaydedildi.':'İşaret kaldırıldı.');
+     await refresh(true)
+    };
+    row.append(box,node('span'))
+   }
+   row.lastChild.textContent=p.label;box.checked=p.checked;return row
+  });
+  if(!lines.length)lines.push(node('p','empty','Öğrenci girişi bekleniyor.'));
+  for(let i=0;i<lines.length;i++)if(root.children[i]!==lines[i])root.insertBefore(lines[i],root.children[i]||null);
+  while(root.children.length>lines.length)root.lastElementChild.remove()
+ })
 }
 function renderLocks(v){
  const names=v.locks||[];
  once('n62Phase',!!v.quiz,()=>{
-   text('roleLabel',v.quiz?'Nokia · Test':'Nokia · Minto raporu');
+   text('roleLabel',v.quiz?'Nokia V6.13 · Test':'Nokia V6.13 · Minto raporu');
    text('foot',v.quiz?'Mesajlaşma sırasında soru süresi işlemeye devam eder.':'Mesajlaşma çoktan seçmeli testte de devam eder.');
  });
  once('n62Locks',names,()=>{
-   $('n62Names').replaceChildren(...names.map(x=>node('li','',x)));
+   $('n62Names').replaceChildren(...names.map(x=>{
+    const li=node('li'),label=node('span','',x.label);
+    label.append(node('small','',(x.phase==='quiz'?'Test':'Minto')+' · '+date(x.at,true)));li.append(label);
+    if(x.slot){
+     const b=button('Kilidi aç',()=>unlockOne(x));
+     b.dataset.unlock=x.slot;b.setAttribute('aria-label',x.label+' için kilidi aç');li.append(b)
+    }
+    return li
+   }));
    $('n62Alert').hidden=!names.length;
    text('n62Title',names.length+' öğrencinin sınavı kilitlendi');
  });
@@ -527,7 +585,7 @@ async function change(action,payload={},msg=''){
  }finally{saving=false;chatEnabled()}
 }
 let chat='',drafts=new Map(),waiting=new Map(),seenBusy=false,restored=false;
-const fromStudent=x=>x.from==='student',isAll=x=>x.slot==='all'||x.from==='all';
+const urgent=x=>x.from==='student'&&/^acil teknik yardım/i.test(x.text),fromStudent=x=>x.from==='student',isAll=x=>x.slot==='all'||x.from==='all';
 function labelFor(slot){return state?.people?.find(p=>p.slot===slot)?.label||'Katılımcı'}
 function enabled(slot){
  if(!state?.open||!slot)return false;
@@ -538,7 +596,7 @@ function chatEnabled(){
  if(ended)return;
  if(!state||role!=='staff')return;
  const off=!net||saving;
- $('g610Toggle').disabled=off||!state.focus||!state.open;
+ for(const b of document.querySelectorAll('[data-unlock],[data-check],#urgent'))b.disabled=off||!state.open;
  $('private').disabled=off||!state.people.length||!state.open||state.mode!=='open';
  $('broadcast').disabled=off||!state.people.length||!enabled('all');
  $('clearAll').disabled=off||!state.messages.length;
@@ -587,7 +645,7 @@ function messages(){
   for(const id of below)if(!items.some(m=>m.id===id))below.delete(id);
   for(const m of items){
    const key=String(m.id);let line=nodes.get(key);
-   if(!line){line=node('div','bubble '+(isAll(m)?'all':fromStudent(m)?'':'mine'));line.dataset.id=key;line.append(node('p','',m.text),node('small'))}
+   if(!line){line=node('div','bubble '+(isAll(m)?'all':fromStudent(m)?urgent(m)?'tech':'':'mine'));line.dataset.id=key;line.append(node('p','',m.text),node('small'))}
    const been=isAll(m)?(m.seen||0)+' / '+m.total+' görüldü':m.seen?'Görüldü':fromStudent(m)?'Yeni':'Gönderildi';
    const meta=(fromStudent(m)?labelFor(chat):'Siz')+' · '+date(m.at)+' · '+been;
    if(line.lastElementChild.textContent!==meta)line.lastElementChild.textContent=meta;
@@ -602,10 +660,14 @@ function messages(){
 }
 function renderStaff(){
  if(ended||!net||!state||document.hidden)return;
- $('staff').hidden=false;drawPolicy610();
+ $('staff').hidden=false;drawPolicy610();renderChecks(state);
  text('staffState',state.open?'Oturum açık':'Oturum kapalı');$('staffState').className=state.open?'pill on':'pill pause';
  text('msgHint',state.mode==='off'?'Yeni mesajlar kapalı.':state.mode==='announce'?'Yalnız sınıf duyuruları açık.':'Mesaj iki saniye görünürse okundu sayılır. Yanıt vermeniz gerekmez.');
  const list=state.messages,unseen=list.filter(x=>fromStudent(x)&&!x.seen).length;
+ const alerts=list.filter(m=>!m.seen&&urgent(m)&&m.slot!==chat).sort((a,b)=>a.at-b.at);
+ $('urgent').hidden=!alerts.length;
+ text('urgent',alerts.length?'Acil teknik yardım · '+labelFor(alerts[0].slot)+(alerts.length>1?' (+'+(alerts.length-1)+')':''):'');
+ $('urgent').onclick=alerts.length?()=>enter(alerts[0].slot):null;
  text('newCount',unseen?unseen+' okunmamış':'Yeni mesaj yok');
  $('newCount').classList.toggle('hasUnread',unseen>0);
  const others=chat?list.filter(x=>fromStudent(x)&&!x.seen&&x.slot!==chat).length:0;
@@ -620,17 +682,17 @@ function renderStaff(){
   const all=new Map();
   for(const m of list){
     const key=m.slot;const g=all.get(key)||{slot:key,n:0,new:0,at:0,body:''};
-    if(!m.seen&&fromStudent(m))g.new++;
+    if(!m.seen&&fromStudent(m)){g.new++;if(urgent(m))g.urgent=true}
     if(m.at>=g.at){g.at=m.at;g.body=m.text}
     g.n++;all.set(key,g)
   }
-  const sorted=[...all.values()].sort((a,b)=>Number(!!b.new)-Number(!!a.new)||b.at-a.at||labelFor(a.slot).localeCompare(labelFor(b.slot),'tr'));
+  const sorted=[...all.values()].sort((a,b)=>Number(!!b.urgent)-Number(!!a.urgent)||Number(!!b.new)-Number(!!a.new)||b.at-a.at||labelFor(a.slot).localeCompare(labelFor(b.slot),'tr'));
   const view=$('threads');view.replaceChildren();
   for(const x of sorted){
-   const b=button('',()=>enter(x.slot),'thread'+(x.new?' unread':''));
+   const b=button('',()=>enter(x.slot),'thread'+(x.new?' unread':'')+(x.urgent?' urgent':''));
    b.dataset.thread=x.slot;
    b.setAttribute('aria-label',(x.slot==='all'?'Sınıf duyuruları':labelFor(x.slot))+' · '+x.n+' mesaj'+(x.new?', '+x.new+' okunmamış':'')+' · '+date(x.at)+' · '+x.body);
-   const left=node('span','sample');left.append(node('span','',x.slot==='all'?'Sınıf duyuruları':labelFor(x.slot)),node('small','',x.body));
+   const left=node('span','sample');left.append(node('span','',x.slot==='all'?'Sınıf duyuruları':labelFor(x.slot)),node('small','',x.urgent?'Acil teknik yardım':x.body));
    b.append(left);if(x.new)b.append(node('span','counter',x.new+' yeni'));
    const meta=node('span','when',date(x.at));meta.append(node('span','total',x.n+' mesaj'));b.append(meta);view.append(b)
   }
@@ -664,9 +726,9 @@ function watch(){
  seenBusy=true;change('seen',{ids,slot:chat}).finally(()=>{seenBusy=false;for(const id of send)waiting.delete(id)})
 }
 function staffInit(){
- $('g610Toggle').onclick=switch610;
+
  document.body.className='proctor';
- text('roleLabel','Nokia · Minto raporu');text('roleTitle','Gözetmen');document.title='Gözetmen · Nokia Final Sınavı';
+ text('roleLabel','Nokia V6.13 · Minto raporu');text('roleTitle','Gözetmen');document.title='Gözetmen · Nokia Final Sınavı V6.13';
  for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{if(state.mode!==b.dataset.mode)change('mode',{mode:b.dataset.mode})};
  $('private').onclick=()=>{$('picker').hidden=!$('picker').hidden;$('partner').value='';$('private').setAttribute('aria-expanded',String(!$('picker').hidden));if(!$('picker').hidden)$('partner').focus()};
  $('partner').onchange=e=>{if(e.target.value)enter(e.target.value)};
@@ -688,12 +750,12 @@ function staffInit(){
   }
  };
  $('clearThread').onclick=async()=>{
-  const slot=chat;if(!slot||slot==='all'||!confirm(labelFor(slot)+' ile yazışma iki taraftan da silinsin mi?'))return;
-  if(await change('clear',{slot},'Yazışma temizlendi.')){if(chat===slot)toLatest()}
+  const slot=chat;if(!slot||slot==='all'||!confirm(labelFor(slot)+' ile önceki yazışmalar iki ekranda da gizlensin mi? Kayıtlar korunur.'))return;
+  if(await change('hide',{slot},'Yazışma gizlendi.')){if(chat===slot)toLatest()}
  };
  $('clearAll').onclick=async()=>{
-  if(!confirm('Duyurular ve özel mesajlar tüm ekranlardan silinsin mi?'))return;
-  if(await change('clear',{slot:'*'},'Mesajlar temizlendi.'))drafts.clear()
+  if(!confirm('Önceki duyurular ve özel mesajlar tüm öğrenci ve gözetmen ekranlarında gizlensin mi? Kayıtlar korunur.'))return;
+  await change('hide',{slot:'*'},'Önceki mesajlar gizlendi.')
  };
  $('chatLog').onscroll=()=>{updateJump();watch()};
  window.addEventListener('blur',()=>waiting.clear());
@@ -707,8 +769,8 @@ window.dersKapat=(completed=false,pending=false)=>{
  ended=true;state=null;net=false;waiting.clear();drafts.clear();below.clear();
  token='';try{sessionStorage.removeItem(key);sessionStorage.removeItem(activeKey)}catch{}
  clearTimeout(toastTime);$('notice').hidden=true;chat='';
- for(const id of ['chatLog','threads','partner','chatTitle','checkedAt','foot','notice','newCount','otherUnread','n62Names','n62Title'])$(id).replaceChildren();
- $('msgText').value='';$('staff').hidden=true;$('refresh').disabled=true;
+ for(const id of ['chatLog','threads','partner','chatTitle','checkedAt','foot','notice','newCount','otherUnread','n62Names','n62Title','identityCount','identityRows','urgent'])$(id).replaceChildren();
+ $('urgent').onclick=null;$('msgText').value='';$('staff').hidden=true;$('refresh').disabled=true;
  const notice=$('connectionProblem');
  if(pending){
    notice.hidden=true;
