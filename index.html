@@ -1477,7 +1477,18 @@ const MintoNet=(()=>{
    const logout=async()=>{await F.signOut(auth);await A.deleteApp(app)};
    return {F,D,db,ref,auth,connected,logout};
  }
-async function p4Student(D,db,id,device){
+// QR adresi aynı kalabilir. Taslağın ait olduğu oturumu sunucunun açılış zamanı belirler.
+function belongsToRoomDraft(d,created){
+ if(!Number.isSafeInteger(created)||created<=0||!Number.isSafeInteger(d?.at)||d.at<=0)
+   throw Error('Taslak veya oturum zamanı doğrulanamadı.');
+ if(d.at<created)return false;
+ const body=JSON.parse(d.body);
+ if(Object.prototype.hasOwnProperty.call(body,'roomCreated'))return body.roomCreated===created;
+ // Bu düzeltmeden önce açılmış oturumlarda eski biçimi destekle.
+ // Yeni oturuma geç gelen, açılış bilgisi taşımayan kaydı karıştırma.
+ return created<Date.parse('2026-12-28T18:29:24Z');
+}
+async function p4Student(D,db,id,device,created){
  const ref=k=>D.ref(db,'p4/devices/'+id+'/'+k+'/'+device);
  const link=ref('link'),to=(await D.get(link)).val();
  if(to==='OFF')throw Error('Cihaz beklemede.');
@@ -1514,6 +1525,10 @@ async function p4Student(D,db,id,device){
   msg.style.cssText='max-width:32rem;margin:10vh auto;padding:22px;font:17px/1.55 system-ui;background:white;color:#132f42';
   document.body.classList.remove('inQuiz','p4Finished');msg.textContent=txt;document.body.replaceChildren(msg);
  }
+ // Oturum değiştiğinde eski sekme artık sunucuya taslak göndermemeli.
+ D.onValue(D.ref(db,'minto/nokia/'+id+'/meta/created'),s=>{
+   if(s.val()!==created)stop('Bu oturum sona erdi. Yeni oturum için karekodu yeniden okutun. Önceki taslağınız korunuyor.');
+ },()=>stop('Oturum doğrulanamadı. Bağlantınızı kontrol edip bu sayfayı yenileyin.'));
  D.onValue(link,s=>{if(s.val()!==to)stop(s.val()==='OFF'?'Oturumunuz onayla başka cihaza aktarıldı. Buradan devam edemezsiniz.':'Cihaz yetkisi değişti. Ekranı öğretim elemanıyla birlikte yeniden açın.')},()=>stop('Cihaz yetkisi doğrulanamadı. Öğretim elemanına bildirin.'));
  const view=document.createElement('details');view.id='p4Swap';
  view.style.cssText='max-width:680px;margin:10px auto;padding:0 18px;font-size:14px;line-height:1.55';
@@ -1586,21 +1601,38 @@ async function p4Student(D,db,id,device){
    async restore(){
    const d=(await D.get(draft)).val();
    if(!d)return null;
-   version=d.rev;priorDevice=d.device;acked=d.body;at613=d.at;
+   if(!Number.isSafeInteger(d.rev)||d.rev<1)throw Error('Taslak sürümü doğrulanamadı.');
+   version=d.rev;
+   if(!belongsToRoomDraft(d,created))return null;
+   priorDevice=d.device;acked=d.body;at613=d.at;
    tell('Son doğrulanan taslak · sürüm '+version);
    return {body:d.body,other:priorDevice!==device};
  },push(raw){next=raw;cloudUnsaved=syncing||raw!==acked;flush()},flush};
 }
 
- async function student(id){
+ async function student(id,waitingForRoom){
    valid(id);
    if(caseMissing)throw Error('Vaka bulunamadı.');
    if(DEMO)return demoStudent(id);
    const {F,D,db,auth,connected,logout,ref}=await connect();
    const user=auth.currentUser?.isAnonymous?auth.currentUser:(await F.signInAnonymously(auth)).user;
-   const p4=await p4Student(D,db,id,user.uid),uid=p4.uid,report=ref(id+'/reports/'+uid);
+   // Sunucu zamanını okumadan tarayıcıdaki hiçbir taslağı açma.
+   const metaRef=ref(id+'/meta');
+   let initial=(await D.get(metaRef)).val();
+   if(!initial&&id===mp4Id){
+     initial=await new Promise((resolve,reject)=>{
+       let off;
+       off=D.onValue(metaRef,s=>{
+         if(!s.exists()){waitingForRoom?.();put('wait','Film oturumu henüz açılmadı. Bu sayfayı açık tutun.');return}
+         queueMicrotask(()=>off?.());resolve(s.val());
+       },reject);
+     });
+   }
+   const created=initial?.created;
+   if(!Number.isSafeInteger(created)||created<=0)throw Error('Oturum zamanı doğrulanamadı.');
+   const p4=await p4Student(D,db,id,user.uid,created),uid=p4.uid,report=ref(id+'/reports/'+uid);
    const previous=async()=> (await D.get(report)).val();
-   return {uid,p4,connected,logout,previous,D,db,
+   return {uid,p4,connected,logout,previous,D,db,created,
      watchDeadline613:(fn,bad)=>D.onValue(report,s=>fn(s.val()),bad),
      identity:async()=> (await D.get(D.ref(db,'nokiaFinalCheck/minto/'+id+'/'+uid+'/identity'))).val(),roster:window.nokiaApi(D,db,uid,'minto',id),
      meta:(ok,fail)=>D.onValue(ref(id+'/meta'),s=>ok(s.val()),fail),
@@ -1622,7 +1654,7 @@ async function p4Student(D,db,id,device){
  function demoStudent(id){
    const key=demoKey+'/'+id+'/user',uid=sessionStorage.getItem(key)||newId();sessionStorage.setItem(key,uid);
    const previous=async()=>demoGet()[id]?.reports?.[uid]||null;
-   return {uid,previous,roster:window.nokiaDemoApi?.(id,uid),connected:demoConnect,logout:async()=>sessionStorage.removeItem(key),
+   return {uid,created:demoGet()[id]?.meta?.created,previous,roster:window.nokiaDemoApi?.(id,uid),connected:demoConnect,logout:async()=>sessionStorage.removeItem(key),
      meta:fn=>demoWatch(state=>fn(state[id]?.meta)),
      async send(body){const state=demoGet(),room=state[id];
        if(!room?.meta.open||room.reports[uid])throw Error('Kapalı oturum veya tamamlanmış teslim.');
@@ -1656,7 +1688,7 @@ const resumeNotice=(()=>{
  const normal=()=>!DEMO&&!caseMissing&&location.protocol==='https:'&&!!session;
  const primary=person=>!!(person?.no&&person?.name&&remote?.p4?.device&&remote.p4.device===remote.uid);
  const signature=async person=>{
-   const bytes=new TextEncoder().encode(JSON.stringify([session,remote.uid,remote.p4.device,person.no,person.name]));
+   const bytes=new TextEncoder().encode(JSON.stringify([session,remote.created,remote.uid,remote.p4.device,person.no,person.name]));
    const buffer=await crypto.subtle.digest('SHA-256',bytes);
    return Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,'0')).join('');
  };
@@ -1692,6 +1724,7 @@ let releaseTab=null,tabEnded=false;
 let draftLocked=false,localOK=true,cloudOK=true,cloudUnsaved=false;
 const stamp613=new Intl.DateTimeFormat('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Istanbul'});
 function time613(at){return Number.isSafeInteger(at)&&at>0&&at<8640000000000000?stamp613.format(at):''}
+function serverDraftBody(){return JSON.stringify({...S,notice:examNotice,roomCreated:remote.created})}
 function paintSave613(){
  const node=document.getElementById('save613');
  if(!node||window.p4Ended||tabEnded)return;
@@ -1700,7 +1733,7 @@ function paintSave613(){
  if(!visible)return;
  const raw=JSON.stringify(S);
  const local=localOK&&!failed&&draftBase===raw&&!staleDraft;
- const cloud=remote?.p4?.draftInfo613(JSON.stringify({...S,notice:examNotice}));
+ const cloud=remote?.p4?.draftInfo613(serverDraftBody());
  const at=time613(cloud?.at);
  const sync=cloud?.match?'Sunucuya kaydedildi'+(at?' '+at:''):
   !cloudOK||cloud?.rejected?'Kayıt doğrulanamadı':lastFlow==='paused'?'Son değişiklik doğrulanamadı':
@@ -1815,7 +1848,7 @@ function persist(push=true){
   if(failed&&cloudOK){failed=false;draftProblem('');put('store','Taslak bu tarayıcıya kaydedilir.')}
  }catch{storageFailure()}
  if(failed||!push||!cloudOK)cloudUnsaved=true;
- if(push&&cloudOK)remote?.p4?.push(JSON.stringify({...S,notice:examNotice}));
+ if(push&&cloudOK)remote?.p4?.push(serverDraftBody());
  paintSave613();
 }
 // Son karakteri aynı input olayında diske yaz. Ağ yazılarını birleştir.
@@ -2390,8 +2423,10 @@ async function start(resume=null){
  let loaded=false;
  const warn=setTimeout(()=>{if(!loaded&&!frozen)problem('Bağlantı gecikti. İnternet bağlantınızı kontrol edin.')},12000);
  try{
-  remote=await MintoNet.student(session);
-  KEY=['minto-v1',DEMO?'prova':'ders',VAKA.id,session,remote.uid].join('/')+(remote.p4&&remote.uid!==remote.p4.device?'/'+remote.p4.device:'');
+  remote=await MintoNet.student(session,()=>clearTimeout(warn));
+  if(!Number.isSafeInteger(remote.created)||remote.created<=0||window.p4Ended)throw Error('Oturum zamanı doğrulanamadı.');
+  // Eski tarihsiz anahtarı okumayın veya silmeyin. Aynı oturumda sayfa yenilenince anahtar değişmez.
+  KEY=['minto-v2',DEMO?'prova':'ders',VAKA.id,session,remote.created,remote.uid].join('/')+(remote.p4&&remote.uid!==remote.p4.device?'/'+remote.p4.device:'');
   if(!await reserveTab()){
     clearTimeout(warn);
     problem('Bu sınav aynı tarayıcıda zaten açık.');
@@ -2430,6 +2465,7 @@ async function start(resume=null){
   stopNet=remote.connected(value=>{examClock.connection(value);online=value;n69Link.observe(value);syncFlow();refresh();nokiaOdak.poll();if(value){remote.p4?.flush();remote.p4?.checkTime613()}});
   stopMeta=remote.meta(meta=>{
     loaded=true;clearTimeout(warn);errorMsg='';
+    if(window.p4Ended||meta?.created!==remote.created)return;
     reportReady=true;flowMeta(meta);
     if(!meta&&!filmSession){
       status('Ders oturumu bulunamadı.',true);
